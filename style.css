@@ -1,6 +1,7 @@
 :root {
-  --bg-style: radial-gradient(circle at top left, #2e1065, #09090b 65%);
-  --accent-color: #e879f9;
+  --bg-style: #0d0d14;
+  --accent-color: #ec4899;
+  --cyan-glow: #22d3ee;
   --font-style: 'Inter', sans-serif;
 }
 
@@ -18,11 +19,51 @@ body {
 .accent-bg { background-color: var(--accent-color); }
 .accent-border { border-color: var(--accent-color); }
 
-.glass {
-  background: rgba(18, 18, 24, 0.8);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+/* DiscText-inspired Neon Spotlight Card */
+.neon-card {
+  background: rgba(20, 18, 30, 0.88);
+  border: 1px solid #22d3ee;
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.15);
 }
+
+.dark-panel {
+  background: rgba(18, 17, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Classic 2006 AIM Windows XP Window Styling */
+.aim-window {
+  background: #ece9d8;
+  border: 3px solid #0054e3;
+  border-radius: 8px 8px 4px 4px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  color: #000000;
+  font-family: 'Tahoma', 'Inter', sans-serif;
+}
+
+.aim-titlebar {
+  background: linear-gradient(180deg, #0997ff 0%, #0053ee 15%, #0050ee 85%, #003dd1 100%);
+  color: #ffffff;
+  font-weight: bold;
+  text-shadow: 1px 1px 1px #00237a;
+}
+
+.aim-box {
+  background: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.aim-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #e3dfd3 100%);
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+  color: #000000;
+  box-shadow: 1px 1px 0px #ffffff inset;
+}
+.aim-btn:active { background: #d6d2c2; }
 
 /* Y2K Silver MP3 Player */
 .mp3-shell {
