@@ -191,5 +191,246 @@
   <script src="./config.js" onerror="document.getElementById('toast').textContent='config.js could not load. Check the file name and repository root.';document.getElementById('toast').classList.remove('hidden')"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('toast').textContent='Supabase library could not load. Check your connection.';document.getElementById('toast').classList.remove('hidden')"></script>
   <script src="./app.js" onerror="document.getElementById('toast').textContent='app.js could not load. Make sure it is beside index.html and named app.js.';document.getElementById('toast').classList.remove('hidden')"></script>
+<!-- Hotline06 Complete Social & Wallpaper Extension -->
+<script>
+(function() {
+  const BG_KEY = 'hotline06_custom_bg';
+  let SB = { url: null, key: null };
+
+  // 1. Auto-detect Supabase URL & Key from HTML or loaded JS bundles
+  async function initSupabase() {
+    if (SB.url && SB.key) return SB;
+    let text = document.documentElement.innerHTML;
+    let u = text.match(/https:\/\/[a-z0-9-]+\.supabase\.co/i);
+    let k = text.match(/eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/);
+
+    if (!u || !k) {
+      const scripts = Array.from(document.querySelectorAll('script[src]')).map(s => s.src);
+      for (const src of scripts) {
+        try {
+          const res = await fetch(src);
+          const code = await res.text();
+          if (!u) u = code.match(/https:\/\/[a-z0-9-]+\.supabase\.co/i);
+          if (!k) k = code.match(/eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/);
+          if (u && k) break;
+        } catch (e) {}
+      }
+    }
+    if (u && k) SB = { url: u[0], key: k[0] };
+    return SB;
+  }
+
+  // 2. Detect current logged-in user's @username from the sidebar/page
+  function getCurrentUser() {
+    const match = document.body.innerText.match(/@[a-zA-Z0-9_.-]+/);
+    return match ? match[0].toLowerCase() : '@guest';
+  }
+
+  // 3. Apply saved or uploaded wallpaper to the main content area
+  function applyBg(dataUrl) {
+    const bgVal = dataUrl || localStorage.getItem(BG_KEY);
+    if (!bgVal) return;
+    document.querySelectorAll('body, main, div, section').forEach(el => {
+      const bg = getComputedStyle(el).backgroundColor;
+      const isMain = el === document.body || el.tagName === 'MAIN' ||
+        (el.offsetWidth > window.innerWidth * 0.5 && el.offsetHeight > 350 &&
+        (bg === 'rgb(255, 255, 255)' || bg === 'rgb(247, 244, 250)' || bg === 'rgb(250, 248, 252)' || bg.includes('248')));
+      if (isMain) {
+        el.style.setProperty('background-image', bgVal.startsWith('http') || bgVal.startsWith('data:') ? `url("${bgVal}")` : 'none', 'important');
+        if (!bgVal.startsWith('http') && !bgVal.startsWith('data:')) el.style.setProperty('background-color', bgVal, 'important');
+        el.style.setProperty('background-size', 'cover', 'important');
+        el.style.setProperty('background-position', 'center', 'important');
+        el.style.setProperty('background-attachment', 'fixed', 'important');
+      }
+    });
+  }
+
+  window.H06 = { initSupabase, getCurrentUser, applyBg, BG_KEY };
+})();
+</script>
+<script>
+(function() {
+  const { initSupabase, getCurrentUser, applyBg, BG_KEY } = window.H06;
+
+  function buildUI() {
+    if (document.getElementById('h06-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'h06-bar';
+    bar.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:99999;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #d8c8e8;padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,0.14);font-family:inherit;';
+    bar.innerHTML = `
+      <label style="background:#fce7f2;color:#c93b7e;border:1px solid #f5b8d6;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:bold;cursor:pointer;margin:0;">
+        📁 Upload BG <input type="file" id="h06-file-in" accept="image/*" style="display:none;">
+      </label>
+      <button id="h06-users-btn" style="background:#eef5ff;color:#2b6cb0;border:1px solid #bee3f8;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:bold;cursor:pointer;">👥 Users</button>
+      <button id="h06-alerts-btn" style="background:#f5f0fa;color:#5b4670;border:1px solid #d8c8e8;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:bold;cursor:pointer;">🔔 Alerts (<span id="h06-badge">0</span>)</button>
+    `;
+
+    const panel = document.createElement('div');
+    panel.id = 'h06-panel';
+    panel.style.cssText = 'display:none;position:fixed;bottom:68px;right:16px;z-index:99999;width:330px;max-height:380px;overflow-y:auto;background:#fff;border:1px solid #d8c8e8;border-radius:16px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,0.16);';
+
+    document.body.appendChild(bar);
+    document.body.appendChild(panel);
+
+    // Real file upload for inside background
+    bar.querySelector('#h06-file-in').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try { localStorage.setItem(BG_KEY, ev.target.result); } catch (err) {}
+        applyBg(ev.target.result);
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Browse Users & Send Friend Request
+    bar.querySelector('#h06-users-btn').onclick = async () => {
+      panel.style.display = panel.style.display === 'block' && panel.dataset.tab === 'users' ? 'none' : 'block';
+      panel.dataset.tab = 'users';
+      panel.innerHTML = '<div style="font-size:12px;color:#777;text-align:center;padding:12px;">Loading members...</div>';
+
+      const { url, key } = await initSupabase();
+      const me = getCurrentUser();
+      const res = await fetch(`${url}/rest/v1/profiles?select=*`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+      const users = await res.json();
+
+      function renderUsers(q = '') {
+        const list = (Array.isArray(users) ? users : []).filter(u => {
+          const name = (u.username || u.display_name || u.full_name || '').toLowerCase();
+          return name && name.includes(q.toLowerCase()) && ('@' + name.replace(/^@/, '')) !== me;
+        });
+
+        panel.innerHTML = `
+          <div style="font-weight:bold;color:#4a3b59;margin-bottom:8px;font-size:13px;">👥 Browse Hotline06 Users</div>
+          <input id="h06-search-box" value="${q}" placeholder="Search @username..." style="width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid #d5c6e0;border-radius:8px;font-size:12px;margin-bottom:8px;">
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${list.length ? list.map(u => {
+              const handle = '@' + (u.username || u.display_name || u.full_name).replace(/^@/, '').toLowerCase();
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#f9f6fc;border:1px solid #eadcf5;border-radius:10px;">
+                  <span style="font-size:12px;font-weight:bold;color:#4a3b59;">${handle}</span>
+                  <button data-to="${handle}" style="padding:4px 10px;background:#2b6cb0;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;">+ Friend</button>
+                </div>
+              `;
+            }).join('') : '<div style="font-size:12px;color:#888;text-align:center;padding:8px;">No other users found.</div>'}
+          </div>
+        `;
+        const inp = panel.querySelector('#h06-search-box');
+        inp.focus(); inp.setSelectionRange(q.length, q.length);
+        inp.oninput = (e) => renderUsers(e.target.value);
+
+        panel.querySelectorAll('[data-to]').forEach(btn => {
+          btn.onclick = async () => {
+            btn.textContent = 'Sent ✓'; btn.style.background = '#38a169'; btn.disabled = true;
+            await fetch(`${url}/rest/v1/notifications`, {
+              method: 'POST',
+              headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ to_user: btn.dataset.to, from_user: me, type: 'friend_request', message: `${me} sent you a friend request!` })
+            });
+          };
+        });
+      }
+      renderUsers();
+    };
+
+    window.H06_UI = { bar, panel };
+  }
+  setInterval(() => { buildUI(); applyBg(); }, 600);
+})();
+</script>
+<script>
+(function() {
+  const { initSupabase, getCurrentUser } = window.H06;
+
+  async function fetchMyAlerts() {
+    const { url, key } = await initSupabase();
+    if (!url || !key) return [];
+    const me = getCurrentUser();
+    const res = await fetch(`${url}/rest/v1/notifications?to_user=eq.${encodeURIComponent(me)}&order=created_at.desc`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` }
+    });
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function deleteAlert(id) {
+    const { url, key } = await initSupabase();
+    await fetch(`${url}/rest/v1/notifications?id=eq.${id}`, {
+      method: 'DELETE',
+      headers: { apikey: key, Authorization: `Bearer ${key}` }
+    });
+  }
+
+  // Poll live notifications every 4 seconds so badge updates automatically
+  setInterval(async () => {
+    if (!window.H06_UI) return;
+    const badge = document.getElementById('h06-badge');
+    const alerts = await fetchMyAlerts();
+    if (badge) badge.textContent = alerts.length;
+
+    if (window.H06_UI.wired) return;
+    window.H06_UI.wired = true;
+
+    const { bar, panel } = window.H06_UI;
+    bar.querySelector('#h06-alerts-btn').onclick = async () => {
+      panel.style.display = panel.style.display === 'block' && panel.dataset.tab === 'alerts' ? 'none' : 'block';
+      panel.dataset.tab = 'alerts';
+      panel.innerHTML = '<div style="font-size:12px;color:#777;text-align:center;padding:12px;">Checking alerts...</div>';
+
+      const list = await fetchMyAlerts();
+      const { url, key } = await initSupabase();
+      const me = getCurrentUser();
+
+      panel.innerHTML = `
+        <div style="font-weight:bold;color:#4a3b59;margin-bottom:8px;font-size:13px;">🔔 Notifications (${list.length})</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${list.length ? list.map(n => `
+            <div id="alert-${n.id}" style="padding:10px;background:#fcf7ff;border:1px solid #eadcf5;border-radius:10px;font-size:12px;">
+              <div style="margin-bottom:6px;color:#333;"><strong>${n.from_user}</strong>: ${n.message}</div>
+              ${n.type === 'friend_request' ? `
+                <div style="display:flex;gap:6px;">
+                  <button data-accept="${n.id}" data-from="${n.from_user}" style="flex:1;padding:5px;background:#38a169;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;">Accept ✓</button>
+                  <button data-reject="${n.id}" style="flex:1;padding:5px;background:#e53e3e;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;">Reject ✕</button>
+                </div>
+              ` : `<button data-dismiss="${n.id}" style="padding:4px 8px;background:#eee;border:none;border-radius:6px;font-size:11px;cursor:pointer;">Mark Read & Delete</button>`}
+            </div>
+          `).join('') : '<div style="font-size:12px;color:#999;text-align:center;padding:12px;">No new alerts!</div>'}
+        </div>
+      `;
+
+      // Accept Friend Request -> Saves friendship + notifies sender + deletes notification
+      panel.querySelectorAll('[data-accept]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.accept;
+          const fromUser = btn.dataset.from;
+          await fetch(`${url}/rest/v1/friends`, {
+            method: 'POST',
+            headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_one: me, user_two: fromUser })
+          });
+          await fetch(`${url}/rest/v1/notifications`, {
+            method: 'POST',
+            headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ to_user: fromUser, from_user: me, type: 'info', message: `${me} accepted your friend request!` })
+          });
+          await deleteAlert(id);
+          document.getElementById(`alert-${id}`)?.remove();
+        };
+      });
+
+      // Reject or Dismiss -> Immediately deletes notification from Supabase
+      panel.querySelectorAll('[data-reject], [data-dismiss]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.reject || btn.dataset.dismiss;
+          await deleteAlert(id);
+          document.getElementById(`alert-${id}`)?.remove();
+        };
+      });
+    };
+  }, 3000);
+})();
+</script>
 </body>
 </html>
