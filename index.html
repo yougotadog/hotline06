@@ -7,102 +7,77 @@
   <script src="https://jsdelivr.net"></script>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bg: #0c0c14; --accent: #ec4899; --font: 'Inter', sans-serif; }
+    :root { --bg: #09090f; --accent: #ec4899; --txt: #f4f4f5; --font: 'Inter', sans-serif; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      color: #f4f4f5;
-      font-family: var(--font);
-      min-height: 100vh;
+      background: var(--bg); background-size: cover; background-position: center;
+      background-attachment: fixed; color: var(--txt); font-family: var(--font); min-height: 100vh;
     }
     button, input, textarea, select { font-family: inherit; }
     button { cursor: pointer; border: none; }
     .hidden { display: none !important; }
+
+    /* Header & Sidebar */
     .topbar {
-      background: #131220; border-bottom: 1px solid #27263a;
-      padding: 12px 20px; display: flex; align-items: center;
-      justify-content: space-between; position: sticky; top: 0; z-index: 20;
+      background: rgba(13, 12, 22, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.08); padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20;
     }
-    .brand { font-weight: 800; font-size: 18px; color: #fff; background: none; }
+    .brand { font-weight: 800; font-size: 18px; color: #fff; background: none; letter-spacing: -0.5px; }
     .brand span { color: var(--accent); }
-    .btn-accent {
-      background: var(--accent); color: #09090b; font-weight: 700;
-      padding: 7px 14px; border-radius: 8px; font-size: 12px;
-    }
-    .btn-ghost {
-      background: rgba(255,255,255,0.08); color: #e4e4e7; font-weight: 600;
-      padding: 7px 12px; border-radius: 8px; font-size: 12px;
-    }
-    .shell { display: flex; max-width: 1050px; margin: 0 auto; min-height: calc(100vh - 55px); }
+    .btn-accent { background: var(--accent); color: #09090b; font-weight: 700; padding: 7px 14px; border-radius: 8px; font-size: 12px; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--txt); font-weight: 600; padding: 7px 12px; border-radius: 8px; font-size: 12px; border: 1px solid rgba(255,255,255,0.08); }
+
+    .shell { display: flex; max-width: 1060px; margin: 0 auto; min-height: calc(100vh - 54px); }
     .sidebar {
-      width: 210px; background: #11101d; border-right: 1px solid #27263a;
+      width: 210px; background: rgba(13, 12, 22, 0.85); border-right: 1px solid rgba(255,255,255,0.08);
       padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
     }
     .nav-label { font-size: 10px; font-weight: 700; color: #71717a; letter-spacing: 1px; padding: 0 10px 8px; }
-    .nav-btn {
-      background: transparent; color: #a1a1aa; text-align: left;
-      padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
-    }
+    .nav-btn { background: transparent; color: #a1a1aa; text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .nav-btn.active { background: rgba(236, 72, 153, 0.16); color: var(--accent); }
-    .main { flex: 1; padding: 24px; max-width: 780px; }
-    .card {
-      background: rgba(20, 19, 32, 0.9); border: 1px solid #27263a;
-      border-radius: 14px; padding: 20px; margin-bottom: 18px;
+    .main { flex: 1; padding: 24px; max-width: 790px; }
+
+    /* Customizable Card Styles */
+    .card { border-radius: 16px; padding: 20px; margin-bottom: 18px; transition: all 0.25s ease; }
+    .theme-glass { background: rgba(18, 17, 29, 0.82); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.1); }
+    .theme-solid { background: #12111d; border: 1px solid #27263a; }
+    .theme-terminal { background: rgba(5, 15, 10, 0.92); border: 1px solid #10b981; font-family: 'JetBrains Mono', monospace; }
+    .theme-y2k { background: linear-gradient(180deg, rgba(35,30,55,0.9), rgba(15,14,25,0.95)); border: 2px solid var(--accent); box-shadow: 0 0 20px rgba(236,72,153,0.15); }
+
+    .spotlight { border: 1px solid #22d3ee; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .input { width: 100%; background: rgba(9, 9, 15, 0.85); border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 9px 12px; border-radius: 8px; font-size: 13px; margin-top: 5px; }
+
+    /* Sleek Dark-Chrome 2006 OLED MP3 Deck */
+    .mp3-deck {
+      max-width: 340px; margin: 0 auto;
+      background: linear-gradient(145deg, #27272a, #18181b);
+      border: 1px solid #3f3f46; border-radius: 22px; padding: 14px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.15);
     }
-    .spotlight {
-      border: 1px solid #22d3ee; display: flex;
-      align-items: center; justify-content: space-between; gap: 12px;
+    .mp3-oled {
+      background: #050508; border: 2px solid #3f3f46; border-radius: 12px; padding: 10px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.9);
     }
-    .input {
-      width: 100%; background: #09090f; border: 1px solid #2e2d45;
-      color: #fff; padding: 10px 12px; border-radius: 8px;
-      font-size: 13px; margin-top: 6px;
+    .mp3-controls {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 0 8px;
+      color: #a1a1aa; font-size: 11px; font-weight: 700; letter-spacing: 1px;
     }
-    .mp3 {
-      max-width: 290px; margin: 0 auto;
-      background: linear-gradient(145deg, #e4e4e7, #71717a);
-      border: 2px solid #52525b; border-radius: 24px; padding: 16px; color: #18181b;
-    }
-    .mp3-lcd {
-      background: #9ea792; border: 2px solid #52525b; border-radius: 8px;
-      padding: 8px; margin: 8px 0 14px; font-family: 'VT323', monospace;
-    }
-    .mp3-wheel {
-      width: 100px; height: 100px; margin: 0 auto; border-radius: 50%;
-      background: #f4f4f5; border: 1px solid #a1a1aa; display: flex;
-      align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #52525b;
-    }
-    .aim-grid { display: grid; grid-template-columns: 200px 1fr; gap: 14px; }
-    .aim-win {
-      background: #ece9d8; border: 3px solid #0054e3;
-      border-radius: 8px 8px 4px 4px; color: #000; font-family: Tahoma, sans-serif;
-    }
-    .aim-bar {
-      background: linear-gradient(180deg, #0997ff, #0050ee);
-      color: #fff; font-weight: bold; font-size: 12px; padding: 5px 10px;
-    }
-    .aim-white {
-      background: #fff; border: 2px inset #808080;
-      padding: 10px; height: 250px; overflow-y: auto; font-size: 13px;
-    }
-    .aim-btn {
-      background: #e3dfd3; border: 1px solid #7f9db9; padding: 5px 12px;
-      font-size: 12px; font-weight: bold; color: #000; border-radius: 3px;
-    }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal-box {
-      background: #161524; border: 1px solid #3f3d5c; border-radius: 16px;
-      padding: 22px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; font-size: 13px;
-    }
+
+    /* 2006 AIM Windows */
+    .aim-grid { display: grid; grid-template-columns: 210px 1fr; gap: 14px; }
+    .aim-win { background: #ece9d8; border: 3px solid #0054e3; border-radius: 8px 8px 4px 4px; color: #000; font-family: Tahoma, sans-serif; }
+    .aim-bar { background: linear-gradient(180deg, #0997ff, #0050ee); color: #fff; font-weight: bold; font-size: 12px; padding: 6px 10px; display: flex; justify-content: space-between; }
+    .aim-white { background: #fff; border: 2px inset #808080; padding: 10px; height: 260px; overflow-y: auto; font-size: 13px; }
+    .aim-btn { background: #e3dfd3; border: 1px solid #7f9db9; padding: 5px 10px; font-size: 11px; font-weight: bold; color: #000; border-radius: 3px; }
+
+    /* Modals */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.84); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-box { background: #141322; border: 1px solid #3f3d5c; border-radius: 16px; padding: 22px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; font-size: 13px; color: #f4f4f5; }
+
     @media (max-width: 720px) {
       .shell { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid #27263a; padding: 10px; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 10px; }
       .nav-label { display: none; }
       .aim-grid { grid-template-columns: 1fr; }
     }
@@ -133,7 +108,7 @@
     <!-- MAIN CONTENT -->
     <main class="main">
       <!-- CREATOR SPOTLIGHT -->
-      <div class="card spotlight">
+      <div class="card theme-glass spotlight">
         <div style="display:flex; align-items:center; gap:12px;">
           <img src="https://dicebear.com" alt="creator" style="width:46px; height:46px; border-radius:50%; border:2px solid #ec4899; background:#09090f;" />
           <div>
@@ -153,7 +128,7 @@
           <p style="font-size:12px; color:#a1a1aa;">Broadcasts, photos, and videos from Hotline06. Everything wipes Sunday at 23:59.</p>
         </div>
 
-        <div class="card">
+        <div class="card theme-glass">
           <textarea id="postText" rows="2" class="input" style="margin-top:0;" placeholder="Drop a bulletin, photo, or video..."></textarea>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:8px;">
             <label class="btn-ghost" style="cursor:pointer;">
@@ -167,61 +142,80 @@
 
         <div id="feedList"></div>
       </section>
+
       <!-- TAB 2: CUSTOMIZABLE PROFILE -->
       <section id="tab-profile" class="hidden">
-        <div class="card" style="text-align:center; position:relative;">
-          <button onclick="reportItem('profile', viewedUser, viewedUser)" style="position:absolute; top:14px; right:14px; background:none; color:#a1a1aa; font-size:14px;" title="Report">🚩</button>
-          <img id="uiPfp" src="https://dicebear.com" alt="PFP" style="width:105px; height:105px; border-radius:18px; object-fit:cover; border:2px solid var(--accent); background:#09090f; margin:0 auto;" />
-          <h2 id="uiHandle" style="font-size:22px; font-weight:800; margin-top:10px;">@guest</h2>
-          <div id="uiMood" style="font-size:12px; color:var(--accent); font-weight:600; margin-top:3px;">nostalgic 📟</div>
-          <p id="uiBio" style="font-size:13px; line-height:1.5; background:rgba(0,0,0,0.35); padding:14px; border-radius:10px; margin:14px auto; max-width:460px; white-space:pre-line;">
-            Sign in to customize your background, font, color, bio, and YouTube/Spotify track!
-          </p>
-          <div style="display:flex; justify-content:center; gap:8px;">
-            <button id="profileEditBtn" class="btn-accent hidden" onclick="openModal('editModal')">🎨 Customize Page</button>
-            <button id="backMyProfBtn" class="btn-ghost hidden" onclick="openMyProfile()">← Back to My Profile</button>
+        <div id="profileCard" class="card theme-glass" style="padding:0; overflow:hidden; position:relative;">
+          <!-- Profile Banner -->
+          <div id="uiBanner" style="height:130px; background:linear-gradient(90deg, #311042, #111827); background-size:cover; background-position:center;"></div>
+          <button onclick="reportItem('profile', viewedUser, viewedUser)" style="position:absolute; top:12px; right:12px; background:rgba(0,0,0,0.6); color:#fff; padding:4px 8px; border-radius:6px; font-size:12px;" title="Report">🚩</button>
+
+          <div style="padding:0 20px 22px; text-align:center; margin-top:-52px;">
+            <img id="uiPfp" src="https://dicebear.com" alt="PFP" style="width:104px; height:104px; border-radius:20px; object-fit:cover; border:3px solid var(--accent); background:#09090f; margin:0 auto;" />
+            <h2 id="uiHandle" style="font-size:22px; font-weight:800; margin-top:8px;">@guest</h2>
+            <div id="uiMood" style="font-size:12px; color:var(--accent); font-weight:600; margin-top:2px;">nostalgic 📟</div>
+
+            <p id="uiBio" style="font-size:13px; line-height:1.5; background:rgba(0,0,0,0.3); padding:14px; border-radius:10px; margin:14px auto; max-width:480px; white-space:pre-line;">
+              Sign in to customize your banner, background, font, colors, bio, and YouTube/Spotify track!
+            </p>
+
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <button id="profileEditBtn" class="btn-accent hidden" onclick="openModal('editModal')">🎨 Customize Page</button>
+              <button id="addFriendBtn" class="btn-accent hidden" onclick="toggleFriend()">+ Add Friend</button>
+              <button id="dmUserBtn" class="btn-ghost hidden" onclick="startDmWithViewed()">💬 Send DM</button>
+              <button id="backMyProfBtn" class="btn-ghost hidden" onclick="openMyProfile()">← My Profile</button>
+            </div>
           </div>
         </div>
 
-        <!-- Y2K MP3 PLAYER -->
-        <div class="mp3">
-          <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:800; color:#52525b;">
-            <span>HOTLINE // MP3-06</span><span>STEREO</span>
+        <!-- FRIENDS / INNER CIRCLE -->
+        <div id="friendsCard" class="card theme-glass">
+          <div style="font-size:11px; font-weight:800; letter-spacing:0.8px; color:var(--accent); margin-bottom:10px;">INNER CIRCLE / FRIENDS</div>
+          <div id="friendsGrid" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+
+        <!-- SLEEK DARK-CHROME OLED MP3 DECK -->
+        <div class="mp3-deck">
+          <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:800; color:#71717a; margin-bottom:8px; padding:0 4px;">
+            <span>HOTLINE06 // DECK</span><span style="color:#22d3ee;">● OLED AUDIO</span>
           </div>
-          <div class="mp3-lcd">
-            <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
-              <span>YT // SPOTIFY</span><span>🔋 100%</span>
-            </div>
-            <div id="musicBox" style="height:95px; background:#111; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#6ee7b7; font-size:12px; text-align:center; padding:6px;">
-              No song linked yet.
+          <div class="mp3-oled">
+            <div id="musicBox" style="height:152px; border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#71717a; font-size:12px; text-align:center; padding:8px;">
+              No track linked. Paste a YouTube or Spotify link in Customize!
             </div>
           </div>
-          <div class="mp3-wheel">06</div>
+          <div class="mp3-controls">
+            <span>⏮ PREV</span>
+            <span style="color:#ec4899;">▶ CLICK PLAYER ABOVE</span>
+            <span>NEXT ⏭</span>
+          </div>
         </div>
       </section>
-
       <!-- TAB 3: 2006 AIM CHAT HUB -->
       <section id="tab-chat" class="hidden">
         <div class="aim-grid">
           <div class="aim-win">
-            <div class="aim-bar">🏃 Buddy List</div>
+            <div class="aim-bar"><span>🏃 Buddy List</span><span>✕</span></div>
             <div style="padding:8px;">
-              <div class="aim-white" style="height:230px;">
+              <div class="aim-white" style="height:240px;">
                 <div style="font-weight:bold; font-size:11px; border-bottom:1px solid #ccc; padding-bottom:4px; margin-bottom:6px;">▼ Active Lines</div>
                 <div id="roomList" style="display:flex; flex-direction:column; gap:4px;"></div>
               </div>
-              <button class="aim-btn" style="width:100%; margin-top:8px;" onclick="createRoom()">➕ Add Buddy / Group</button>
+              <button class="aim-btn" style="width:100%; margin-top:8px;" onclick="createGroupChat()">➕ New Group / DM</button>
             </div>
           </div>
 
           <div class="aim-win">
-            <div class="aim-bar">💬 Instant Message — Hotline06</div>
+            <div class="aim-bar"><span id="aimRoomTitle">💬 Instant Message — Lobby</span><span>✕</span></div>
             <div style="padding:8px;">
               <div id="chatBox" class="aim-white"></div>
               <form onsubmit="sendChat(event)" style="margin-top:8px;">
                 <input id="chatInput" type="text" required placeholder="Type an instant message..." style="width:100%; padding:7px; border:2px inset #808080; font-size:13px;" />
-                <div style="display:flex; justify-content:space-between; margin-top:8px;">
-                  <button type="button" class="aim-btn" onclick="reportItem('chat_room', activeRoom, activeRoom)">⚡ Warn</button>
+                <div style="display:flex; justify-content:space-between; margin-top:8px; gap:6px;">
+                  <div style="display:flex; gap:4px;">
+                    <button type="button" class="aim-btn" onclick="inviteToGroup()">👥 + Invite</button>
+                    <button type="button" class="aim-btn" onclick="reportItem('chat_room', activeRoom, activeRoom)">⚡ Warn</button>
+                  </div>
                   <button type="submit" class="aim-btn" style="color:#0000aa;">📨 Send</button>
                 </div>
               </form>
@@ -231,6 +225,7 @@
       </section>
     </main>
   </div>
+
   <!-- MODAL: CUSTOMIZE -->
   <div id="editModal" class="modal-bg hidden">
     <div class="modal-box">
@@ -238,28 +233,49 @@
         <h3 style="font-size:16px; font-weight:800;">🎨 Customize Page</h3>
         <button onclick="closeModal('editModal')" style="background:none; color:#a1a1aa; font-size:16px;">✕</button>
       </div>
+
       <label style="color:#a1a1aa;">Profile Picture (Upload)</label>
       <input id="inPfpFile" type="file" accept="image/*" class="input" />
 
-      <div style="margin-top:10px;"><label style="color:#a1a1aa;">Background Image (Upload)</label></div>
+      <div style="margin-top:10px;"><label style="color:#a1a1aa;">Profile Banner Image (Upload)</label></div>
+      <input id="inBannerFile" type="file" accept="image/*" class="input" />
+
+      <div style="margin-top:10px;"><label style="color:#a1a1aa;">Page Background Image (Upload)</label></div>
       <input id="inBgFile" type="file" accept="image/*" class="input" />
 
       <div style="margin-top:10px;"><label style="color:#a1a1aa;">Or Background Color / Gradient</label></div>
-      <input id="inBgColor" type="text" class="input" placeholder="#0c0c14 or linear-gradient(...)" />
+      <input id="inBgColor" type="text" class="input" placeholder="#09090f or linear-gradient(...)" />
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
         <div>
-          <label style="color:#a1a1aa;">Font</label>
+          <label style="color:#a1a1aa;">Font Style</label>
           <select id="inFont" class="input">
             <option value="'Inter', sans-serif">Modern Clean</option>
             <option value="'Space Grotesk', sans-serif">Grotesk</option>
+            <option value="'JetBrains Mono', monospace">Cyber Mono</option>
             <option value="'VT323', monospace">Y2K Pixel</option>
             <option value="'Comic Neue', cursive">2006 Casual</option>
           </select>
         </div>
         <div>
+          <label style="color:#a1a1aa;">Card Theme</label>
+          <select id="inCardStyle" class="input">
+            <option value="glass">Dark Glass</option>
+            <option value="solid">Solid Midnight</option>
+            <option value="terminal">Cyber Terminal</option>
+            <option value="y2k">Y2K Neon Glow</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+        <div>
           <label style="color:#a1a1aa;">Accent Color</label>
           <input id="inAccent" type="color" class="input" style="height:39px; padding:3px;" />
+        </div>
+        <div>
+          <label style="color:#a1a1aa;">Text Color</label>
+          <input id="inTextColor" type="color" class="input" style="height:39px; padding:3px;" />
         </div>
       </div>
 
@@ -289,28 +305,36 @@
       <button class="btn-accent" style="width:100%; margin-top:12px; padding:10px;" onclick="handleAuth()">Connect</button>
     </div>
   </div>
-
   <script>
-    // PASTE YOUR 4 KEYS INSIDE THE QUOTES BELOW:
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
-    const CLOUDINARY_CLOUD = '';
-    const CLOUDINARY_PRESET = '';
+    // PASTE YOUR 4 KEYS INSIDE THE SINGLE QUOTES BELOW:
+    const SUPABASE_URL = 'https://kvuudvopveswqbrotyer.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_kj9tE4ErnZYdnG4rr9ntMg_XwYLT3Re';
+    const CLOUDINARY_CLOUD = 'v8brh6zk';
+    const CLOUDINARY_PRESET = 'hotline06_media';
 
     const MAX_USERS = 30000;
     const sb = (SUPABASE_URL && SUPABASE_ANON_KEY) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
     let loggedInUser = localStorage.getItem('h06_user') || '';
     let viewedUser = loggedInUser || 'guest';
     let activeRoom = 'global-lobby';
+    let myFriends = [];
+
     let currentProfile = {
       username: 'guest', pfp_url: 'https://dicebear.com',
-      bg_url: '', bg_color: '#0c0c14', font: "'Inter', sans-serif", accent: '#ec4899',
-      bio: 'Sign in to customize your background, font, color, bio, and YouTube/Spotify track!',
-      mood: 'nostalgic 📟', music_url: ''
+      banner_url: '', bg_url: '', bg_color: '#09090f', font: "'Inter', sans-serif",
+      accent: '#ec4899', text_color: '#f4f4f5', card_style: 'glass',
+      bio: 'Sign in to customize your banner, background, font, colors, bio, and YouTube/Spotify track!',
+      mood: 'nostalgic 📟', music_url: '', friends: []
     };
-    let rooms = [{ id: 'global-lobby', label: '🌐 Lobby' }, { id: 'night-owls', label: '🌙 Night Owls' }];
+
+    let rooms = [
+      { id: 'global-lobby', name: '🌐 Lobby', is_group: true, members: [] },
+      { id: 'night-owls', name: '🌙 Night Owls', is_group: true, members: [] }
+    ];
     let messages = [];
     let posts = [];
+
     function showTab(name) {
       ['feed', 'profile', 'chat'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
@@ -320,9 +344,11 @@
 
     function openModal(id) {
       if (id === 'editModal') {
-        document.getElementById('inBgColor').value = currentProfile.bg_color || '#0c0c14';
+        document.getElementById('inBgColor').value = currentProfile.bg_color || '#09090f';
         document.getElementById('inFont').value = currentProfile.font || "'Inter', sans-serif";
+        document.getElementById('inCardStyle').value = currentProfile.card_style || 'glass';
         document.getElementById('inAccent').value = currentProfile.accent || '#ec4899';
+        document.getElementById('inTextColor').value = currentProfile.text_color || '#f4f4f5';
         document.getElementById('inBio').value = currentProfile.bio || '';
         document.getElementById('inMood').value = currentProfile.mood || '';
         document.getElementById('inMusicUrl').value = currentProfile.music_url || '';
@@ -349,12 +375,18 @@
 
     function renderMusic(url) {
       const box = document.getElementById('musicBox');
-      if (!url) { box.textContent = 'No song linked yet.'; return; }
+      if (!url) { box.textContent = 'No track linked. Paste a YouTube or Spotify link in Customize!'; return; }
       const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-      if (yt) { box.innerHTML = `<iframe style="width:100%;height:100%;border:0;" src="https://youtube.com{yt[1]}" allowfullscreen></iframe>`; return; }
+      if (yt) {
+        box.innerHTML = `<iframe style="width:100%;height:152px;border:0;border-radius:6px;" src="https://youtube.com{yt[1]}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        return;
+      }
       const sp = url.match(/open\.spotify\.com\/(track|playlist|album)\/([a-zA-Z0-9]+)/);
-      if (sp) { box.innerHTML = `<iframe style="width:100%;height:100%;border:0;" src="https://spotify.com{sp[1]}/${sp[2]}?theme=0"></iframe>`; return; }
-      box.textContent = 'Paste a YouTube or Spotify link.';
+      if (sp) {
+        box.innerHTML = `<iframe style="width:100%;height:152px;border:0;border-radius:6px;" src="https://spotify.com{sp[1]}/${sp[2]}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+        return;
+      }
+      box.textContent = 'Paste a valid YouTube or Spotify track link.';
     }
 
     async function uploadMedia(file) {
@@ -363,7 +395,8 @@
       fd.append('file', file); fd.append('upload_preset', CLOUDINARY_PRESET);
       const res = await fetch(`https://cloudinary.com{CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
       const data = await res.json();
-      return data.secure_url ? data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/') : '';
+      if (!data.secure_url) { alert('Upload failed: ' + (data.error?.message || 'Check Cloudinary preset')); return ''; }
+      return data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/');
     }
 
     async function handleAuth() {
@@ -380,200 +413,13 @@
           const { count } = await sb.from('profiles').select('*', { count: 'exact', head: true });
           if (count >= MAX_USERS) return alert('Hotline06 lines full (30,000/30,000).');
           const np = { ...currentProfile, username, pin, pfp_url: `https://dicebear.com{username}`, last_seen: new Date().toISOString() };
-          await sb.from('profiles').insert(np); currentProfile = np;
+          const { error } = await sb.from('profiles').insert(np);
+          if (error) return alert('Error creating profile: ' + error.message);
+          currentProfile = np;
         }
       }
-      loggedInUser = username; viewedUser = username; localStorage.setItem('h06_user', username);
+      loggedInUser = username; viewedUser = username; myFriends = currentProfile.friends || [];
+      localStorage.setItem('h06_user', username);
       updateNav(); applyProfile(currentProfile); closeModal('authModal');
+      if (sb) loadRooms();
     }
-    function updateNav() {
-      if (!loggedInUser) return;
-      document.getElementById('authBtn').textContent = '@' + loggedInUser;
-      document.getElementById('nav-edit').classList.remove('hidden');
-      document.getElementById('profileEditBtn').classList.toggle('hidden', viewedUser !== loggedInUser);
-      document.getElementById('backMyProfBtn').classList.toggle('hidden', viewedUser === loggedInUser);
-    }
-
-    function openMyProfile() {
-      if (loggedInUser) loadProfile(loggedInUser);
-      else showTab('profile');
-    }
-
-    async function loadProfile(username) {
-      viewedUser = username;
-      showTab('profile');
-      if (sb) {
-        const { data } = await sb.from('profiles').select('*').eq('username', username).single();
-        if (data) { currentProfile = data; applyProfile(data); }
-      }
-      updateNav();
-    }
-
-    function applyProfile(p) {
-      document.documentElement.style.setProperty('--bg', p.bg_url ? `url('${p.bg_url}')` : p.bg_color);
-      document.documentElement.style.setProperty('--accent', p.accent);
-      document.documentElement.style.setProperty('--font', p.font);
-      document.getElementById('uiHandle').textContent = '@' + p.username;
-      document.getElementById('uiPfp').src = p.pfp_url;
-      document.getElementById('uiBio').textContent = p.bio;
-      document.getElementById('uiMood').textContent = p.mood;
-      renderMusic(p.music_url);
-    }
-
-    async function saveProfile() {
-      if (!loggedInUser) return;
-      const btn = document.getElementById('saveBtn');
-      btn.textContent = 'Saving...';
-      let pfp_url = currentProfile.pfp_url;
-      if (document.getElementById('inPfpFile').files[0]) pfp_url = await uploadMedia(document.getElementById('inPfpFile').files[0]);
-      let bg_url = currentProfile.bg_url;
-      if (document.getElementById('inBgFile').files[0]) bg_url = await uploadMedia(document.getElementById('inBgFile').files[0]);
-      else if (document.getElementById('inBgColor').value.trim() !== currentProfile.bg_color) bg_url = '';
-      const up = {
-        username: loggedInUser, pfp_url, bg_url,
-        bg_color: document.getElementById('inBgColor').value.trim() || currentProfile.bg_color,
-        font: document.getElementById('inFont').value, accent: document.getElementById('inAccent').value,
-        bio: document.getElementById('inBio').value, mood: document.getElementById('inMood').value,
-        music_url: document.getElementById('inMusicUrl').value.trim(), last_seen: new Date().toISOString()
-      };
-      currentProfile = { ...currentProfile, ...up };
-      applyProfile(currentProfile);
-      if (sb) await sb.from('profiles').update(up).eq('username', loggedInUser);
-      btn.textContent = 'Save & Sync Devices';
-      closeModal('editModal');
-    }
-
-    async function publishPost() {
-      if (!loggedInUser) return openModal('authModal');
-      const text = document.getElementById('postText').value.trim();
-      const file = document.getElementById('postFile').files[0];
-      if (!text && !file) return;
-      const btn = document.getElementById('postBtn');
-      btn.textContent = 'Uploading...';
-      let media_url = '', media_type = '';
-      if (file) {
-        media_type = file.type.startsWith('video') ? 'video' : 'image';
-        media_url = await uploadMedia(file);
-      }
-      const post = { author: loggedInUser, text, media_url, media_type, report_count: 0, expires_at: getLocalSunday2359().toISOString() };
-      if (sb) {
-        await sb.from('posts').insert(post);
-        await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('username', loggedInUser);
-      } else { posts.unshift({ ...post, id: Date.now() }); renderFeed(); }
-      document.getElementById('postText').value = '';
-      document.getElementById('postFile').value = '';
-      document.getElementById('fileLabel').textContent = '';
-      btn.textContent = 'Drop Bulletin ↗';
-    }
-    function renderFeed() {
-      const now = new Date();
-      const list = posts.filter(p => (p.report_count || 0) < 3 && (!p.expires_at || new Date(p.expires_at) > now));
-      document.getElementById('feedList').innerHTML = list.length ? list.map(p => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
-            <button onclick="loadProfile('${p.author}')" style="background:none; color:var(--accent); font-weight:700;">@${p.author}</button>
-            <button onclick="reportItem('post', '${p.id}', '${p.author}')" style="background:none; color:#71717a; font-size:11px;">🚩 Report</button>
-          </div>
-          ${p.text ? `<p style="font-size:14px; line-height:1.5; white-space:pre-line; margin-bottom:8px;">${p.text}</p>` : ''}
-          ${p.media_url && p.media_type === 'image' ? `<img src="${p.media_url}" loading="lazy" style="width:100%; max-height:340px; object-fit:cover; border-radius:10px;" />` : ''}
-          ${p.media_url && p.media_type === 'video' ? `<video src="${p.media_url}" preload="metadata" controls style="width:100%; max-height:340px; border-radius:10px;"></video>` : ''}
-        </div>
-      `).join('') : '<div class="card" style="text-align:center; color:#71717a; font-size:12px;">No bulletins yet this week. Drop the first one!</div>';
-    }
-
-    async function reportItem(type, id, user) {
-      const reason = prompt(`Report @${user}? Enter reason:`);
-      if (!reason || !sb) return;
-      await sb.from('reports').insert({ target_type: type, target_id: String(id), reported_user: user, reported_by: loggedInUser || 'anon', reason });
-      if (type === 'post') {
-        const p = posts.find(x => String(x.id) === String(id));
-        if (p) { p.report_count = (p.report_count || 0) + 1; await sb.from('posts').update({ report_count: p.report_count }).eq('id', p.id); renderFeed(); }
-      }
-      alert('Reported. Items with 3+ reports auto-hide.');
-    }
-
-    function renderRooms() {
-      document.getElementById('roomList').innerHTML = rooms.map(r => `
-        <button onclick="activeRoom='${r.id}'; renderRooms(); renderChat();"
-          style="text-align:left; padding:4px 6px; border-radius:3px; font-size:12px; background:${activeRoom === r.id ? '#316ac5' : 'transparent'}; color:${activeRoom === r.id ? '#fff' : '#000'}; font-weight:${activeRoom === r.id ? 'bold' : 'normal'};">
-          ${r.label}
-        </button>
-      `).join('');
-    }
-
-    function createRoom() {
-      if (!loggedInUser) return openModal('authModal');
-      const val = prompt('Enter @username for Private DM, or Group Chat name:');
-      if (!val) return;
-      const isDm = val.startsWith('@');
-      const clean = (isDm ? val.slice(1) : val).toLowerCase().replace(/[^a-z0-9_]/g, '');
-      const id = isDm ? 'dm-' + [loggedInUser, clean].sort().join('--') : 'grp-' + clean;
-      if (!rooms.some(r => r.id === id)) rooms.push({ id, label: isDm ? `🔒 @${clean}` : `👥 ${val}` });
-      activeRoom = id; renderRooms(); renderChat();
-    }
-
-    function renderChat() {
-      const now = new Date();
-      const box = document.getElementById('chatBox');
-      const list = messages.filter(m => m.room === activeRoom && (!m.expires_at || new Date(m.expires_at) > now));
-      box.innerHTML = list.map(m => `
-        <div style="margin-bottom:6px; line-height:1.4;">
-          <button onclick="loadProfile('${m.sender}')" style="background:none; font-weight:bold; color:${m.sender === loggedInUser ? '#cc0000' : '#0000cc'};">${m.sender}:</button>
-          <span>${m.text}</span>
-        </div>
-      `).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function sendChat(e) {
-      e.preventDefault();
-      if (!loggedInUser) return openModal('authModal');
-      const inp = document.getElementById('chatInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      const msg = { room: activeRoom, sender: loggedInUser, text, expires_at: getLocalSunday2359().toISOString() };
-      inp.value = '';
-      if (sb) {
-        await sb.from('messages').insert(msg);
-        await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('username', loggedInUser);
-      } else { messages.push({ ...msg, id: Date.now() }); renderChat(); }
-    }
-
-    async function init() {
-      updateNav(); renderRooms(); renderFeed();
-      if (!sb) return;
-      const { count } = await sb.from('profiles').select('*', { count: 'exact', head: true });
-      document.getElementById('userCount').textContent = `${(count || 0).toLocaleString()} / 30k`;
-      if (loggedInUser) await loadProfile(loggedInUser);
-      const now = new Date().toISOString();
-      const { data: p } = await sb.from('posts').select('*').gt('expires_at', now).order('id', { ascending: false });
-      if (p) { posts = p; renderFeed(); }
-      const { data: m } = await sb.from('messages').select('*').gt('expires_at', now).order('id', { ascending: true });
-      if (m) {
-        messages = m;
-        if (loggedInUser) m.forEach(x => {
-          if (x.room.startsWith('dm-') && x.room.includes(loggedInUser) && !rooms.some(r => r.id === x.room)) {
-            const partner = x.room.replace('dm-', '').split('--').find(u => u !== loggedInUser) || 'buddy';
-            rooms.push({ id: x.room, label: `🔒 @${partner}` });
-          }
-        });
-        renderRooms(); renderChat();
-      }
-      sb.channel('h06').on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, pl => {
-        if (pl.new.username === viewedUser) { currentProfile = pl.new; applyProfile(pl.new); }
-      }).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, pl => {
-        posts.unshift(pl.new); renderFeed();
-      }).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, pl => {
-        const x = pl.new;
-        if (x.room.startsWith('dm-') && x.room.includes(loggedInUser) && !rooms.some(r => r.id === x.room)) {
-          const partner = x.room.replace('dm-', '').split('--').find(u => u !== loggedInUser) || 'buddy';
-          rooms.push({ id: x.room, label: `🔒 @${partner}` }); renderRooms();
-        }
-        messages.push(x); renderChat();
-      }).subscribe();
-    }
-    init();
-  </script>
-</body>
-</html>
-
