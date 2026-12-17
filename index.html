@@ -191,35 +191,64 @@
   <script src="./config.js" onerror="document.getElementById('toast').textContent='config.js could not load. Check the file name and repository root.';document.getElementById('toast').classList.remove('hidden')"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('toast').textContent='Supabase library could not load. Check your connection.';document.getElementById('toast').classList.remove('hidden')"></script>
   <script src="./app.js" onerror="document.getElementById('toast').textContent='app.js could not load. Make sure it is beside index.html and named app.js.';document.getElementById('toast').classList.remove('hidden')"></script>
-<!-- Hotline06 Per-Profile Wallpaper + Fixed User Browser -->
-<script>
-<!-- Hotline06 Per-Profile Wallpaper + Fixed User Browser -->
+<!-- Hotline06 Auth-Locked Wallpaper, Chat Labels & Message Alerts -->
 <script>
 (function() {
   // PASTE YOUR SUPABASE URL AND PUBLISHABLE KEY HERE:
   const SUPABASE_URL = 'https://kvuudvopveswqbrotyer.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_kj9tE4ErnZYdnG4rr9ntMg_XwYLT3Re';
 
-  // 1. Reads ONLY your own @username from the sidebar (ignores posts & chats)
-  function getCurrentUser() {
-    const sidebar = document.querySelector('nav, aside, [class*="sidebar"], [class*="Sidebar"]') || document.body;
-    const match = sidebar.innerText.match(/@([a-zA-Z0-9_.-]+)/);
-    return match ? match[1].toLowerCase() : null;
+  let cachedProfiles = [];
+  let myHandle = null;
+  let lastAppliedKey = '';
+
+  // 1. Reads YOUR exact logged-in account from Supabase auth token (never confuses you with feed posts)
+  function getAuthEmail() {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.includes('auth-token')) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k));
+          const email = parsed?.user?.email || parsed?.currentSession?.user?.email;
+          if (email) return email.toLowerCase();
+        } catch (e) {}
+      }
+    }
+    return null;
   }
 
-  // 2. Checks if you are viewing a specific user's profile page; otherwise uses YOUR username
+  function getCurrentUser() {
+    if (myHandle) return myHandle;
+    const email = getAuthEmail();
+    if (email && cachedProfiles.length) {
+      const meRow = cachedProfiles.find(p => (p.email || '').toLowerCase() === email);
+      if (meRow) {
+        const raw = meRow.username || meRow.handle || meRow.display_name || meRow.full_name || email.split('@')[0];
+        myHandle = raw.replace('@', '').toLowerCase();
+        return myHandle;
+      }
+    }
+    // Fallback: only read the top-left corner (x < 240px) where the sidebar lives
+    const sidebarEls = Array.from(document.querySelectorAll('div, span, p')).filter(el => el.getBoundingClientRect().left < 220 && el.children.length === 0);
+    for (const el of sidebarEls) {
+      const m = (el.textContent || '').match(/^@([a-zA-Z0-9_.-]+)$/);
+      if (m) { myHandle = m[1].toLowerCase(); return myHandle; }
+    }
+    return null;
+  }
+
+  // 2. Only switches wallpaper if you open another user's dedicated profile heading; otherwise stays strictly YOURS
   function getTargetProfileUser() {
     const me = getCurrentUser();
-    const header = document.querySelector('main h1, main h2, h1, h2');
-    const headerText = header ? header.innerText : '';
-    // Only switch to another user's wallpaper if their @handle is in the main profile title
-    const profileMatch = headerText.match(/@([a-zA-Z0-9_.-]+)/);
-    if (profileMatch) return profileMatch[1].toLowerCase();
+    const h = document.querySelector('main h1, main h2, h1, h2');
+    const hText = h ? h.innerText : '';
+    const isProfilePage = hText.includes('@') && !hText.toLowerCase().includes('chat') && !hText.toLowerCase().includes('feed');
+    if (isProfilePage) {
+      const m = hText.match(/@([a-zA-Z0-9_.-]+)/);
+      if (m) return m[1].toLowerCase();
+    }
     return me;
   }
-
-  let cachedProfiles = [];
-  let lastAppliedKey = '';
 
   async function refreshProfilesCache() {
     if (!SUPABASE_URL.startsWith('http')) return;
@@ -246,12 +275,11 @@
     if (!force && stateKey === lastAppliedKey) return;
     lastAppliedKey = stateKey;
 
-    // Paint ONLY the main right-hand content canvas (never inner post cards or sidebar)
     const mainCanvas = document.querySelector('main') ||
       Array.from(document.querySelectorAll('div')).find(el =>
         el.offsetWidth > window.innerWidth * 0.6 &&
         el.offsetHeight > window.innerHeight * 0.7 &&
-        el.offsetLeft > 120
+        el.getBoundingClientRect().left > 120
       ) || document.body;
 
     if (mainCanvas) {
@@ -277,6 +305,73 @@
 (function() {
   const { SUPABASE_URL, SUPABASE_KEY, getCurrentUser, syncProfileBg } = window.H06;
 
+  // 1. Enhances Chat Hub rooms to clearly show both "From" and "To"
+  function enhanceChatLabels() {
+    const me = getCurrentUser();
+    if (!me) return;
+    document.querySelectorAll('div, span, h2, h3, button').forEach(el => {
+      if (el.children.length > 0 || el.dataset.h06Labeled) return;
+      const txt = (el.textContent || '').trim();
+      // Matches chat titles or headers showing only one user's handle
+      if ((txt.startsWith('DM:') || txt.startsWith('Chat with') || txt.startsWith('@')) && txt.length < 36) {
+        const otherMatch = txt.match(/@([a-zA-Z0-9_.-]+)/);
+        if (otherMatch && otherMatch[1].toLowerCase() !== me) {
+          el.dataset.h06Labeled = '1';
+          el.innerHTML = `<span style="color:#e65c9c;font-weight:bold;">From @${otherMatch[1]}</span> <span style="color:#888;font-size:11px;">→ To @${me}</span>`;
+        }
+      }
+    });
+  }
+
+  // 2. Watches for new incoming chat messages & creates a live notification for the recipient
+  let seenMsgIds = new Set(JSON.parse(localStorage.getItem('h06_seen_msgs') || '[]'));
+  let firstMsgCheck = true;
+
+  async function checkIncomingMessages() {
+    const me = getCurrentUser();
+    if (!me || !SUPABASE_URL.startsWith('http')) return;
+
+    // Checks common message table names ('messages' or 'room_messages')
+    for (const table of ['messages', 'room_messages']) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&order=created_at.desc&limit=10`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        });
+        const rows = await res.json();
+        if (!Array.isArray(rows)) continue;
+
+        if (firstMsgCheck) {
+          rows.forEach(r => seenMsgIds.add(String(r.id)));
+          localStorage.setItem('h06_seen_msgs', JSON.stringify(Array.from(seenMsgIds)));
+          firstMsgCheck = false;
+          return;
+        }
+
+        for (const msg of rows) {
+          const id = String(msg.id);
+          if (seenMsgIds.has(id)) continue;
+          seenMsgIds.add(id);
+
+          const sender = (msg.sender_username || msg.username || msg.sender || '').replace('@', '').toLowerCase();
+          if (sender && sender !== me) {
+            await fetch(`${SUPABASE_URL}/rest/v1/notifications`, {
+              method: 'POST',
+              headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                to_user: '@' + me,
+                from_user: '@' + sender,
+                type: 'message',
+                message: `New message from @${sender}: "${(msg.content || msg.text || 'sent a message').slice(0, 40)}"`
+              })
+            });
+          }
+        }
+        localStorage.setItem('h06_seen_msgs', JSON.stringify(Array.from(seenMsgIds).slice(-100)));
+        break;
+      } catch (e) {}
+    }
+  }
+
   function buildUI() {
     if (document.getElementById('h06-bar')) return;
 
@@ -298,7 +393,6 @@
     document.body.appendChild(bar);
     document.body.appendChild(panel);
 
-    // Save uploaded wallpaper ONLY to YOUR profile row in Supabase
     bar.querySelector('#h06-file-in').onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -306,7 +400,7 @@
       reader.onload = async (ev) => {
         const dataUrl = ev.target.result;
         const me = getCurrentUser();
-        if (!me) return alert('Could not detect your @username from the sidebar!');
+        if (!me) return alert('Could not detect your logged-in account!');
 
         const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*`, {
           headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
@@ -329,7 +423,6 @@
       reader.readAsDataURL(file);
     };
 
-    // Browse Users (excludes yourself cleanly so you only see other members)
     bar.querySelector('#h06-users-btn').onclick = async () => {
       panel.style.display = panel.style.display === 'block' && panel.dataset.tab === 'users' ? 'none' : 'block';
       panel.dataset.tab = 'users';
@@ -386,10 +479,11 @@
 
     window.H06_UI = { bar, panel };
   }
-  setInterval(() => { buildUI(); syncProfileBg(false); }, 800);
+
+  setInterval(() => { buildUI(); syncProfileBg(false); enhanceChatLabels(); }, 800);
+  setInterval(checkIncomingMessages, 4000);
 })();
 </script>
-
   <script>
 (function() {
   const { SUPABASE_URL, SUPABASE_KEY, getCurrentUser } = window.H06;
