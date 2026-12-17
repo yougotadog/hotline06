@@ -191,5 +191,274 @@
   <script src="./config.js" onerror="document.getElementById('toast').textContent='config.js could not load. Check the file name and repository root.';document.getElementById('toast').classList.remove('hidden')"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('toast').textContent='Supabase library could not load. Check your connection.';document.getElementById('toast').classList.remove('hidden')"></script>
   <script src="./app.js" onerror="document.getElementById('toast').textContent='app.js could not load. Make sure it is beside index.html and named app.js.';document.getElementById('toast').classList.remove('hidden')"></script>
+<!-- Hotline06 Per-Profile Wallpaper + Fixed User Browser -->
+<script>
+(function() {
+  // PASTE YOUR SUPABASE URL AND ANON KEY HERE:
+  const SUPABASE_URL = 'https://kvuudvopveswqbrotyer.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_kj9tE4ErnZYdnG4rr9ntMg_XwYLT3Re';
+
+  function getCurrentUser() {
+    const match = document.body.innerText.match(/@[a-zA-Z0-9_.-]+/);
+    return match ? match[0].replace('@', '').toLowerCase() : null;
+  }
+
+  // Finds whose profile you are currently viewing (defaults to your own)
+  function getViewedUsername() {
+    const allHandles = Array.from(document.body.innerText.matchAll(/@([a-zA-Z0-9_.-]+)/g)).map(m => m[1].toLowerCase());
+    // If viewing another user's profile page, their handle appears in the main heading
+    const h = document.querySelector('h1, h2');
+    const hMatch = h && h.innerText.match(/@([a-zA-Z0-9_.-]+)/);
+    return hMatch ? hMatch[1].toLowerCase() : (allHandles[0] || null);
+  }
+
+  let lastAppliedUrl = '';
+  async function syncProfileBg() {
+    if (!SUPABASE_URL.startsWith('http')) return;
+    const targetUser = getViewedUsername();
+    if (!targetUser) return;
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+      });
+      const profiles = await res.json();
+      if (!Array.isArray(profiles)) return;
+
+      const prof = profiles.find(p => {
+        const name = (p.username || p.handle || p.display_name || p.full_name || p.email?.split('@')[0] || '').replace('@', '').toLowerCase();
+        return name === targetUser;
+      });
+
+      const bgUrl = prof && prof.bg_url ? prof.bg_url : '';
+      if (bgUrl === lastAppliedUrl) return;
+      lastAppliedUrl = bgUrl;
+
+      document.querySelectorAll('body, main, div, section').forEach(el => {
+        const bg = getComputedStyle(el).backgroundColor;
+        const isMain = el === document.body || el.tagName === 'MAIN' ||
+          (el.offsetWidth > window.innerWidth * 0.5 && el.offsetHeight > 350 &&
+          (bg === 'rgb(255, 255, 255)' || bg === 'rgb(247, 244, 250)' || bg === 'rgb(250, 248, 252)' || bg.includes('248')));
+        if (isMain) {
+          el.style.setProperty('background-image', bgUrl ? `url("${bgUrl}")` : 'none', 'important');
+          el.style.setProperty('background-size', 'cover', 'important');
+          el.style.setProperty('background-position', 'center', 'important');
+          el.style.setProperty('background-attachment', 'fixed', 'important');
+        }
+      });
+    } catch (e) {}
+  }
+
+  window.H06 = { SUPABASE_URL, SUPABASE_KEY, getCurrentUser, syncProfileBg, resetCache: () => { lastAppliedUrl = 'FORCE'; } };
+})();
+</script>
+<script>
+(function() {
+  const { SUPABASE_URL, SUPABASE_KEY, getCurrentUser, syncProfileBg, resetCache } = window.H06;
+
+  function buildUI() {
+    if (document.getElementById('h06-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'h06-bar';
+    bar.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:99999;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #d8c8e8;padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,0.14);font-family:inherit;';
+    bar.innerHTML = `
+      <label style="background:#fce7f2;color:#c93b7e;border:1px solid #f5b8d6;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:bold;cursor:pointer;margin:0;">
+        📁 My Wallpaper <input type="file" id="h06-file-in" accept="image/*" style="display:none;">
+      </label>
+      <button id="h06-users-btn" style="background:#eef5ff;color:#2b6cb0;border:1px solid #bee3f8;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:bold;cursor:pointer;">👥 Users</button>
+      <button id="h06-alerts-btn" style="background:#f5f0fa;color:#5b4670;border:1px solid #d8c8e8;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:bold;cursor:pointer;">🔔 Alerts (<span id="h06-badge">0</span>)</button>
+    `;
+
+    const panel = document.createElement('div');
+    panel.id = 'h06-panel';
+    panel.style.cssText = 'display:none;position:fixed;bottom:68px;right:16px;z-index:99999;width:330px;max-height:380px;overflow-y:auto;background:#fff;border:1px solid #d8c8e8;border-radius:16px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,0.16);';
+
+    document.body.appendChild(bar);
+    document.body.appendChild(panel);
+
+    // Save uploaded wallpaper ONLY to the logged-in user's row in Supabase
+    bar.querySelector('#h06-file-in').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target.result;
+        const me = getCurrentUser();
+        if (!me) return alert('Could not detect your @username!');
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        });
+        const all = await res.json();
+        const myRow = (Array.isArray(all) ? all : []).find(p => {
+          const name = (p.username || p.handle || p.display_name || p.full_name || p.email?.split('@')[0] || '').replace('@', '').toLowerCase();
+          return name === me;
+        });
+
+        if (myRow && myRow.id) {
+          await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${myRow.id}`, {
+            method: 'PATCH',
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bg_url: dataUrl })
+          });
+          resetCache();
+          syncProfileBg();
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Fixed Browse Users (works regardless of column naming)
+    bar.querySelector('#h06-users-btn').onclick = async () => {
+      panel.style.display = panel.style.display === 'block' && panel.dataset.tab === 'users' ? 'none' : 'block';
+      panel.dataset.tab = 'users';
+      panel.innerHTML = '<div style="font-size:12px;color:#777;text-align:center;padding:12px;">Loading members...</div>';
+
+      try {
+        const me = getCurrentUser();
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        });
+        const users = await res.json();
+
+        if (!Array.isArray(users)) {
+          panel.innerHTML = `<div style="font-size:12px;color:#c53030;">Error: ${users.message || 'Check Supabase keys'}</div>`;
+          return;
+        }
+
+        function renderUsers(q = '') {
+          const list = users.filter(u => {
+            const raw = (u.username || u.handle || u.display_name || u.full_name || u.email?.split('@')[0] || '').replace('@', '').toLowerCase();
+            return raw && raw.includes(q.toLowerCase()) && raw !== me;
+          });
+
+          panel.innerHTML = `
+            <div style="font-weight:bold;color:#4a3b59;margin-bottom:8px;font-size:13px;">👥 Members (${list.length})</div>
+            <input id="h06-search-box" value="${q}" placeholder="Search @username..." style="width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid #d5c6e0;border-radius:8px;font-size:12px;margin-bottom:8px;">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${list.length ? list.map(u => {
+                const raw = (u.username || u.handle || u.display_name || u.full_name || u.email?.split('@')[0]).replace('@', '').toLowerCase();
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#f9f6fc;border:1px solid #eadcf5;border-radius:10px;">
+                    <span style="font-size:12px;font-weight:bold;color:#4a3b59;">@${raw}</span>
+                    <button data-to="@${raw}" style="padding:4px 10px;background:#2b6cb0;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;">+ Friend</button>
+                  </div>
+                `;
+              }).join('') : '<div style="font-size:12px;color:#888;text-align:center;padding:8px;">No other users found yet.</div>'}
+            </div>
+          `;
+          const inp = panel.querySelector('#h06-search-box');
+          inp.focus(); inp.setSelectionRange(q.length, q.length);
+          inp.oninput = (e) => renderUsers(e.target.value);
+
+          panel.querySelectorAll('[data-to]').forEach(btn => {
+            btn.onclick = async () => {
+              btn.textContent = 'Sent ✓'; btn.style.background = '#38a169'; btn.disabled = true;
+              await fetch(`${SUPABASE_URL}/rest/v1/notifications`, {
+                method: 'POST',
+                headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ to_user: btn.dataset.to, from_user: '@' + me, type: 'friend_request', message: `@${me} sent you a friend request!` })
+              });
+            };
+          });
+        }
+        renderUsers();
+      } catch (err) {
+        panel.innerHTML = `<div style="font-size:12px;color:#c53030;">Failed to load: ${err.message}</div>`;
+      }
+    };
+
+    window.H06_UI = { bar, panel };
+  }
+  setInterval(() => { buildUI(); syncProfileBg(); }, 1500);
+})();
+</script>
+<script>
+(function() {
+  const { SUPABASE_URL, SUPABASE_KEY, getCurrentUser } = window.H06;
+
+  async function fetchMyAlerts() {
+    const me = getCurrentUser();
+    if (!me || !SUPABASE_URL.startsWith('http')) return [];
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/notifications?to_user=eq.${encodeURIComponent('@' + me)}&order=created_at.desc`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function deleteAlert(id) {
+    await fetch(`${SUPABASE_URL}/rest/v1/notifications?id=eq.${id}`, {
+      method: 'DELETE',
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+  }
+
+  setInterval(async () => {
+    if (!window.H06_UI) return;
+    const alerts = await fetchMyAlerts();
+    const badge = document.getElementById('h06-badge');
+    if (badge) badge.textContent = alerts.length;
+
+    if (window.H06_UI.wired) return;
+    window.H06_UI.wired = true;
+
+    const { bar, panel } = window.H06_UI;
+    bar.querySelector('#h06-alerts-btn').onclick = async () => {
+      panel.style.display = panel.style.display === 'block' && panel.dataset.tab === 'alerts' ? 'none' : 'block';
+      panel.dataset.tab = 'alerts';
+      panel.innerHTML = '<div style="font-size:12px;color:#777;text-align:center;padding:12px;">Checking alerts...</div>';
+
+      const list = await fetchMyAlerts();
+      const me = '@' + getCurrentUser();
+
+      panel.innerHTML = `
+        <div style="font-weight:bold;color:#4a3b59;margin-bottom:8px;font-size:13px;">🔔 Notifications (${list.length})</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${list.length ? list.map(n => `
+            <div id="alert-${n.id}" style="padding:10px;background:#fcf7ff;border:1px solid #eadcf5;border-radius:10px;font-size:12px;">
+              <div style="margin-bottom:6px;color:#333;"><strong>${n.from_user}</strong>: ${n.message}</div>
+              ${n.type === 'friend_request' ? `
+                <div style="display:flex;gap:6px;">
+                  <button data-accept="${n.id}" data-from="${n.from_user}" style="flex:1;padding:5px;background:#38a169;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;">Accept ✓</button>
+                  <button data-reject="${n.id}" style="flex:1;padding:5px;background:#e53e3e;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;">Reject ✕</button>
+                </div>
+              ` : `<button data-dismiss="${n.id}" style="padding:4px 8px;background:#eee;border:none;border-radius:6px;font-size:11px;cursor:pointer;">Mark Read & Delete</button>`}
+            </div>
+          `).join('') : '<div style="font-size:12px;color:#999;text-align:center;padding:12px;">No new alerts!</div>'}
+        </div>
+      `;
+
+      panel.querySelectorAll('[data-accept]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.accept;
+          const fromUser = btn.dataset.from;
+          await fetch(`${SUPABASE_URL}/rest/v1/friends`, {
+            method: 'POST',
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_one: me, user_two: fromUser })
+          });
+          await fetch(`${SUPABASE_URL}/rest/v1/notifications`, {
+            method: 'POST',
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ to_user: fromUser, from_user: me, type: 'info', message: `${me} accepted your friend request!` })
+          });
+          await deleteAlert(id);
+          document.getElementById(`alert-${id}`)?.remove();
+        };
+      });
+
+      panel.querySelectorAll('[data-reject], [data-dismiss]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.reject || btn.dataset.dismiss;
+          await deleteAlert(id);
+          document.getElementById(`alert-${id}`)?.remove();
+        };
+      });
+    };
+  }, 3000);
+})();
+</script>
 </body>
 </html>
