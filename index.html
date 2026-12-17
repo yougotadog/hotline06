@@ -191,5 +191,109 @@
   <script src="./config.js" onerror="document.getElementById('toast').textContent='config.js could not load. Check the file name and repository root.';document.getElementById('toast').classList.remove('hidden')"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('toast').textContent='Supabase library could not load. Check your connection.';document.getElementById('toast').classList.remove('hidden')"></script>
   <script src="./app.js" onerror="document.getElementById('toast').textContent='app.js could not load. Make sure it is beside index.html and named app.js.';document.getElementById('toast').classList.remove('hidden')"></script>
+<!-- Hotline06 Background Customizer Add-on (Self-Contained) -->
+<script>
+(function() {
+  // 1. Apply saved background immediately on page load
+  const STORAGE_KEY = 'hotline06_custom_bg';
+  function applySavedBg() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return;
+    
+    // Targets the main content area & page background safely
+    const targets = [document.body, document.querySelector('main'), document.querySelector('.main-content')].filter(Boolean);
+    targets.forEach(el => {
+      if (saved.startsWith('http') || saved.startsWith('data:')) {
+        el.style.backgroundImage = `url("${saved}")`;
+        el.style.backgroundSize = 'cover';
+        el.style.backgroundPosition = 'center';
+        el.style.backgroundAttachment = 'fixed';
+      } else {
+        el.style.backgroundImage = 'none';
+        el.style.backgroundColor = saved;
+      }
+    });
+  }
+  applySavedBg();
+
+  // 2. Build the cute Y2K background picker box
+  function createPickerBox() {
+    if (document.getElementById('h06-bg-addon')) return;
+
+    const box = document.createElement('div');
+    box.id = 'h06-bg-addon';
+    box.style.cssText = `
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid #e2d8eb;
+      border-radius: 12px;
+      background: #fcfaff;
+      font-family: inherit;
+    `;
+
+    box.innerHTML = `
+      <div style="font-weight: bold; color: #5b4b6a; margin-bottom: 8px; font-size: 14px;">
+        ✦ Page Background Wallpaper
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px;">
+        <button type="button" data-bg="#fdfaff" style="width:24px;height:24px;border-radius:50%;border:1px solid #ccc;background:#fdfaff;cursor:pointer;" title="Default Lavender"></button>
+        <button type="button" data-bg="#ffeef6" style="width:24px;height:24px;border-radius:50%;border:1px solid #ccc;background:#ffeef6;cursor:pointer;" title="Baby Pink"></button>
+        <button type="button" data-bg="#eef7ff" style="width:24px;height:24px;border-radius:50%;border:1px solid #ccc;background:#eef7ff;cursor:pointer;" title="Angel Blue"></button>
+        <button type="button" data-bg="#f3ffe8" style="width:24px;height:24px;border-radius:50%;border:1px solid #ccc;background:#f3ffe8;cursor:pointer;" title="Matcha Milk"></button>
+        <input type="color" id="h06-color-picker" value="#fdfaff" style="width:28px;height:28px;border:none;background:none;cursor:pointer;" title="Pick any color">
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <input type="text" id="h06-bg-url" placeholder="Paste image/GIF URL..." style="flex:1;padding:6px 10px;border:1px solid #d8cce3;border-radius:8px;font-size:12px;">
+        <button type="button" id="h06-apply-url" style="padding:6px 12px;background:#e85d9e;color:white;border:none;border-radius:8px;font-size:12px;cursor:pointer;font-weight:bold;">Set</button>
+        <button type="button" id="h06-reset-bg" style="padding:6px 10px;background:#eee;color:#555;border:none;border-radius:8px;font-size:12px;cursor:pointer;">Reset</button>
+      </div>
+    `;
+
+    // Wire up preset color buttons
+    box.querySelectorAll('button[data-bg]').forEach(btn => {
+      btn.onclick = () => {
+        localStorage.setItem(STORAGE_KEY, btn.dataset.bg);
+        applySavedBg();
+      };
+    });
+
+    // Wire up custom color wheel
+    box.querySelector('#h06-color-picker').oninput = (e) => {
+      localStorage.setItem(STORAGE_KEY, e.target.value);
+      applySavedBg();
+    };
+
+    // Wire up image/GIF URL button
+    box.querySelector('#h06-apply-url').onclick = () => {
+      const url = box.querySelector('#h06-bg-url').value.trim();
+      if (url) {
+        localStorage.setItem(STORAGE_KEY, url);
+        applySavedBg();
+      }
+    };
+
+    // Wire up reset button
+    box.querySelector('#h06-reset-bg').onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    };
+
+    return box;
+  }
+
+  // 3. Automatically attach it whenever the user clicks "Customize"
+  document.addEventListener('click', (e) => {
+    if (e.target.innerText && e.target.innerText.includes('Customize')) {
+      setTimeout(() => {
+        // Finds the main content card on the Customize view and appends the box
+        const cards = document.querySelectorAll('section, .card, form, main > div');
+        const targetCard = cards[cards.length - 1] || document.querySelector('main');
+        const picker = createPickerBox();
+        if (targetCard && picker) targetCard.appendChild(picker);
+      }, 150);
+    }
+  });
+})();
+</script>
 </body>
 </html>
