@@ -8,11 +8,25 @@ const sb = (SUPABASE_URL && SUPABASE_ANON_KEY)
   : null;
 
 // =========================================================================
-// 2. APP STATE
+// 2. TAB SWITCHER & STATE
 // =========================================================================
 let loggedInUser = localStorage.getItem('h06_user') || '';
 let viewedUser = loggedInUser || 'guest';
 let activeRoom = 'global-lobby';
+
+function switchTab(tabName) {
+  ['profile', 'feed', 'chat'].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+    const btn = document.getElementById(`tabBtn-${t}`);
+    if (t === tabName) {
+      btn.classList.add('accent-border', 'accent-text');
+      btn.classList.remove('border-transparent', 'opacity-60');
+    } else {
+      btn.classList.remove('accent-border', 'accent-text');
+      btn.classList.add('border-transparent', 'opacity-60');
+    }
+  });
+}
 
 let currentProfile = {
   username: 'guest',
@@ -21,7 +35,7 @@ let currentProfile = {
   bg_color: 'radial-gradient(circle at top left, #2e1065, #09090b 65%)',
   font: "'Inter', sans-serif",
   accent: '#e879f9',
-  bio: 'Connect your line to customize your wallpaper, font, accent color, bio, and YouTube/Spotify track!',
+  bio: 'Sign in to customize your background, font, color, bio, and YouTube/Spotify track!',
   mood: 'nostalgic 📟',
   music_url: ''
 };
@@ -51,7 +65,7 @@ function updateWipeTimer() {
   const d = Math.floor(diff / (1000 * 60 * 60 * 24));
   const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
   const m = Math.floor((diff / (1000 * 60)) % 60);
-  document.getElementById('wipeCountdown').textContent = `YOUR WIPE: ${d}d ${h}h ${m}m`;
+  document.getElementById('wipeCountdown').textContent = `WIPE: ${d}d ${h}h ${m}m`;
 }
 setInterval(updateWipeTimer, 30000);
 updateWipeTimer();
@@ -62,7 +76,7 @@ updateWipeTimer();
 function renderMusicPlayer(url) {
   const box = document.getElementById('musicEmbedContainer');
   if (!url) {
-    box.innerHTML = 'No track linked. Paste a YouTube or Spotify link in Edit Page!';
+    box.innerHTML = 'No song linked yet.';
     return;
   }
 
@@ -78,7 +92,7 @@ function renderMusicPlayer(url) {
     return;
   }
 
-  box.innerHTML = 'Invalid link. Paste a YouTube or Spotify track URL.';
+  box.innerHTML = 'Paste a valid YouTube or Spotify link.';
 }
 
 // =========================================================================
@@ -118,7 +132,7 @@ async function handleAuth() {
     } else {
       const { count } = await sb.from('profiles').select('*', { count: 'exact', head: true });
       if (count >= MAX_USERS) {
-        return alert(`HOTLINE06 LINES FULL (${MAX_USERS.toLocaleString()}/${MAX_USERS.toLocaleString()}). Check back soon as inactive lines clear daily!`);
+        return alert(`HOTLINE06 LINES FULL (${MAX_USERS.toLocaleString()}/${MAX_USERS.toLocaleString()}). Check back soon!`);
       }
       const newProf = {
         ...currentProfile,
@@ -150,6 +164,7 @@ function updateAuthUI() {
 
 async function viewProfile(username) {
   viewedUser = username;
+  switchTab('profile');
   if (sb) {
     const { data } = await sb.from('profiles').select('*').eq('username', username).single();
     if (data) {
@@ -208,7 +223,7 @@ async function saveProfile() {
   applyProfile(currentProfile);
 
   if (sb) await sb.from('profiles').update(updated).eq('username', loggedInUser);
-  btn.textContent = 'Save & Sync All Devices';
+  btn.textContent = 'Save & Sync Devices';
   closeModal('editModal');
 }
 // =========================================================================
@@ -255,7 +270,7 @@ async function publishPost() {
   document.getElementById('postText').value = '';
   document.getElementById('postFile').value = '';
   document.getElementById('fileLabel').textContent = '';
-  btn.textContent = 'Broadcast';
+  btn.textContent = 'Post';
 }
 
 function renderFeed() {
@@ -393,7 +408,7 @@ async function init() {
   if (!sb) return;
 
   const { count } = await sb.from('profiles').select('*', { count: 'exact', head: true });
-  document.getElementById('userCountBadge').textContent = `Lines: ${count || 0} / ${MAX_USERS.toLocaleString()}`;
+  document.getElementById('userCountBadge').textContent = `${(count || 0).toLocaleString()} / 30k`;
 
   if (loggedInUser) await viewProfile(loggedInUser);
 
