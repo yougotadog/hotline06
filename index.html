@@ -363,5 +363,172 @@
   }, 500);
 })();
 </script>
+<!-- Hotline06 Extension 2: Local File BG Upload + Live Supabase User Browser -->
+<script>
+(function() {
+  const BG_KEY = 'hotline06_custom_bg';
+
+  function injectExt2() {
+    if (document.getElementById('h06-ext2-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'h06-ext2-bar';
+    bar.style.cssText = 'position:fixed;bottom:62px;right:16px;z-index:9998;display:flex;gap:8px;align-items:center;background:rgba(255,255,255,0.96);border:1px solid #d8c8e8;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(90,60,120,0.12);font-family:inherit;';
+
+    bar.innerHTML = `
+      <label style="background:#fff0f7;color:#c93b7e;border:1px solid #f5b8d6;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:bold;cursor:pointer;margin:0;">
+        📁 Upload BG
+        <input type="file" id="h06-file-bg" accept="image/*" style="display:none;">
+      </label>
+      <button id="h06-browse-users" style="background:#f0f7ff;color:#2b6cb0;border:1px solid #bee3f8;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:bold;cursor:pointer;">👥 Browse Users</button>
+    `;
+
+    const drawer = document.createElement('div');
+    drawer.id = 'h06-browse-drawer';
+    drawer.style.cssText = 'display:none;position:fixed;bottom:108px;right:16px;z-index:9999;width:320px;max-height:360px;overflow-y:auto;background:#fff;border:1px solid #d8c8e8;border-radius:16px;padding:14px;box-shadow:0 8px 28px rgba(0,0,0,0.15);';
+
+    document.body.appendChild(bar);
+    document.body.appendChild(drawer);
+
+    // 1. Handle real image/GIF file upload from device
+    bar.querySelector('#h06-file-bg').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        try {
+          localStorage.setItem(BG_KEY, dataUrl);
+        } catch (err) {
+          alert('Image file is a bit large to save permanently, applying for this session!');
+        }
+        document.querySelectorAll('body, main, div, section').forEach(el => {
+          const bg = getComputedStyle(el).backgroundColor;
+          if (el === document.body || el.tagName === 'MAIN' || (el.offsetWidth > window.innerWidth * 0.55 && el.offsetHeight > 400 && (bg.includes('255') || bg.includes('247') || bg.includes('248') || bg.includes('250')))) {
+            el.style.setProperty('background-image', `url("${dataUrl}")`, 'important');
+            el.style.setProperty('background-size', 'cover', 'important');
+            el.style.setProperty('background-position', 'center', 'important');
+            el.style.setProperty('background-attachment', 'fixed', 'important');
+          }
+        });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.H06_EXT2 = { bar, drawer };
+  }
+  setInterval(injectExt2, 600);
+})();
+</script>
+<script>
+(function() {
+  // Automatically grabs your Supabase URL and Key from your page's scripts
+  function findSupabaseCreds() {
+    const html = document.documentElement.innerHTML;
+    const urlMatch = html.match(/https:\/\/[a-z0-9-]+\.supabase\.co/i);
+    const keyMatch = html.match(/eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/);
+    return { url: urlMatch ? urlMatch[0] : null, key: keyMatch ? keyMatch[0] : null };
+  }
+
+  setInterval(() => {
+    if (!window.H06_EXT2 || window.H06_EXT2.wired) return;
+    window.H06_EXT2.wired = true;
+
+    const { bar, drawer } = window.H06_EXT2;
+
+    bar.querySelector('#h06-browse-users').onclick = async () => {
+      drawer.style.display = drawer.style.display === 'block' ? 'none' : 'block';
+      if (drawer.style.display === 'none') return;
+
+      drawer.innerHTML = '<div style="font-size:12px;color:#777;text-align:center;padding:12px;">Loading Hotline06 members...</div>';
+
+      const { url, key } = findSupabaseCreds();
+      if (!url || !key) {
+        drawer.innerHTML = '<div style="font-size:12px;color:#c53030;">Could not auto-detect Supabase keys on this page.</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${url}/rest/v1/profiles?select=*`, {
+          headers: { apikey: key, Authorization: `Bearer ${key}` }
+        });
+        const users = await res.json();
+
+        if (!Array.isArray(users) || !users.length) {
+          drawer.innerHTML = '<div style="font-size:12px;color:#777;text-align:center;padding:12px;">No profiles found yet!</div>';
+          return;
+        }
+
+        function renderList(filter = '') {
+          const filtered = users.filter(u => {
+            const name = (u.username || u.full_name || u.display_name || u.email || 'User').toLowerCase();
+            return name.includes(filter.toLowerCase());
+          });
+
+          drawer.innerHTML = `
+            <div style="font-weight:bold;color:#4a3b59;margin-bottom:8px;font-size:13px;">👥 All Members (${users.length})</div>
+            <input id="h06-filter-in" value="${filter}" placeholder="Filter members..." style="width:100%;box-sizing:border-box;padding:6px 9px;border:1px solid #d5c6e0;border-radius:8px;font-size:12px;margin-bottom:8px;">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${filtered.map(u => {
+                const handle = u.username || u.display_name || u.full_name || (u.email ? u.email.split('@')[0] : 'member');
+                const avatar = u.avatar_url || '';
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 9px;background:#f9f6fc;border:1px solid #eadcf5;border-radius:10px;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <div style="width:28px;height:28px;border-radius:50%;background:#e65c9c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;overflow:hidden;">
+                        ${avatar ? `<img src="${avatar}" style="width:100%;height:100%;object-fit:cover;">` : handle[0].toUpperCase()}
+                      </div>
+                      <span style="font-size:12px;font-weight:bold;color:#4a3b59;">@${handle.replace(/^@/, '')}</span>
+                    </div>
+                    <button data-add="${handle}" style="padding:4px 9px;background:#2b6cb0;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer;">+ Friend</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          const filterIn = drawer.querySelector('#h06-filter-in');
+          filterIn.focus();
+          filterIn.setSelectionRange(filter.length, filter.length);
+          filterIn.oninput = (e) => renderList(e.target.value);
+
+          drawer.querySelectorAll('[data-add]').forEach(btn => {
+            btn.onclick = async () => {
+              const target = '@' + btn.dataset.add.replace(/^@/, '');
+              btn.textContent = 'Sent ✓';
+              btn.style.background = '#38a169';
+
+              // Save to local friends & send live notification to Supabase
+              const friends = JSON.parse(localStorage.getItem('hotline06_friends') || '[]');
+              if (!friends.includes(target)) {
+                friends.push(target);
+                localStorage.setItem('hotline06_friends', JSON.stringify(friends));
+              }
+
+              await fetch(`${url}/rest/v1/notifications`, {
+                method: 'POST',
+                headers: {
+                  apikey: key,
+                  Authorization: `Bearer ${key}`,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  to_user: target,
+                  from_user: '@member',
+                  type: 'friend_request',
+                  message: 'sent you a friend request!'
+                })
+              });
+            };
+          });
+        }
+        renderList();
+      } catch (err) {
+        drawer.innerHTML = `<div style="font-size:12px;color:#c53030;">Error loading users: ${err.message}</div>`;
+      }
+    };
+  }, 700);
+})();
+</script>
 </body>
 </html>
