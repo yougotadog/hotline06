@@ -3,151 +3,246 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTLINE06 // Nothing Lasts Forever</title>
+  <title>Hotline06 // Stay in the Loop</title>
   <script src="https://tailwindcss.com"></script>
   <script src="https://jsdelivr.net"></script>
   <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
-<body class="antialiased pb-12">
+<body class="antialiased flex flex-col min-h-screen">
 
-  <!-- TOP SUNDAY WIPE BAR -->
-  <div class="bg-black/90 border-b border-white/10 text-[11px] py-1.5 px-4 flex justify-between items-center text-zinc-300">
-    <span>⚠️ Feed &amp; chats wipe Sunday 23:59</span>
-    <span id="wipeCountdown" class="accent-text font-mono font-bold"></span>
-  </div>
-
-  <!-- SIMPLE HEADER -->
-  <header class="sticky top-0 z-30 glass border-b border-white/10">
-    <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
-      <button onclick="switchTab('profile'); returnToMyProfile();" class="flex items-center gap-2 font-extrabold text-lg">
-        <span class="px-2 py-0.5 rounded accent-bg text-zinc-950 text-xs font-black">06</span>
-        <span>HOTLINE<span class="accent-text">06</span></span>
-      </button>
-
-      <div class="flex items-center gap-2 text-xs">
-        <span id="userCountBadge" class="text-zinc-400 hidden sm:inline">0 / 30k</span>
-        <button onclick="openModal('authModal')" id="authBtn" class="px-3 py-1.5 rounded-lg accent-bg text-zinc-950 font-bold">
-          Sign In
-        </button>
-      </div>
+  <!-- TOP HEADER BAR (DiscText Inspired) -->
+  <header class="sticky top-0 z-30 bg-[#12111d]/95 backdrop-blur border-b border-white/10 h-14 px-4 flex items-center justify-between">
+    <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('feed')">
+      <span class="font-extrabold text-lg tracking-tight">Hotline<span class="accent-text">06</span></span>
+      <span class="text-cyan-400 text-sm">✳</span>
     </div>
 
-    <!-- 3 CLEAN TABS -->
-    <div class="max-w-2xl mx-auto px-4 flex border-t border-white/10 text-xs font-bold">
-      <button onclick="switchTab('profile')" id="tabBtn-profile" class="flex-1 py-2.5 border-b-2 accent-border accent-text">
-        👤 Profile
-      </button>
-      <button onclick="switchTab('feed')" id="tabBtn-feed" class="flex-1 py-2.5 border-b-2 border-transparent opacity-60 hover:opacity-100">
-        📡 Feed
-      </button>
-      <button onclick="switchTab('chat')" id="tabBtn-chat" class="flex-1 py-2.5 border-b-2 border-transparent opacity-60 hover:opacity-100">
-        ☎️ Chats
+    <div class="hidden sm:flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-zinc-400">
+      <span>⚠️ Wipes Sunday 23:59:</span>
+      <span id="wipeCountdown" class="text-cyan-300 font-mono font-bold"></span>
+    </div>
+
+    <div class="flex items-center gap-3 text-xs">
+      <span id="userCountBadge" class="hidden md:inline text-zinc-400">0 / 30k</span>
+      <button onclick="switchTab('chat')" class="text-zinc-300 hover:text-white font-semibold">Chat hub ↗</button>
+      <button onclick="openModal('authModal')" id="authBtn" class="px-3 py-1.5 rounded-lg accent-bg text-zinc-950 font-bold">
+        Sign In
       </button>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 pt-6">
+  <!-- APP SHELL: LEFT SIDEBAR + MAIN STAGE -->
+  <div class="flex-1 flex flex-col md:flex-row">
 
-    <!-- TAB 1: PROFILE + Y2K MP3 PLAYER -->
-    <section id="view-profile" class="space-y-6">
-      <div class="glass rounded-2xl p-6 text-center relative">
-        <button onclick="reportItem('profile', viewedUser, viewedUser)" title="Report" class="absolute top-4 right-4 text-xs opacity-50 hover:opacity-100">🚩</button>
+    <!-- LEFT SIDEBAR (DiscText Navigation) -->
+    <aside class="w-full md:w-56 bg-[#131221] border-b md:border-b-0 md:border-r border-white/10 p-3 md:p-4 shrink-0">
+      <p class="hidden md:block text-[10px] font-bold tracking-widest text-zinc-400 uppercase mb-3 px-2">Your Frequency</p>
+      
+      <nav class="flex md:flex-col gap-1.5 overflow-x-auto text-xs font-semibold">
+        <button onclick="switchTab('feed')" id="tabBtn-feed"
+          class="px-3 py-2 rounded-lg text-left whitespace-nowrap bg-pink-500/20 text-pink-300 border border-pink-500/30 transition">
+          Home Feed
+        </button>
+        <button onclick="switchTab('profile'); returnToMyProfile();" id="tabBtn-profile"
+          class="px-3 py-2 rounded-lg text-left whitespace-nowrap text-pink-400/80 hover:bg-white/5 transition">
+          My Profile
+        </button>
+        <button onclick="openModal('editModal')" id="editPageBtn"
+          class="hidden px-3 py-2 rounded-lg text-left whitespace-nowrap text-pink-400/80 hover:bg-white/5 transition">
+          Customize
+        </button>
+        <button onclick="switchTab('chat')" id="tabBtn-chat"
+          class="px-3 py-2 rounded-lg text-left whitespace-nowrap text-pink-400/80 hover:bg-white/5 transition">
+          Chat hub ↗
+        </button>
+      </nav>
 
-        <img id="uiPfp" src="https://dicebear.com" alt="PFP"
-          class="w-28 h-28 mx-auto rounded-2xl object-cover border-2 accent-border shadow-lg bg-zinc-900" />
-        
-        <h1 id="uiHandle" class="text-2xl font-extrabold mt-3">@guest</h1>
-        <p id="uiMood" class="text-xs accent-text font-semibold mt-0.5">nostalgic 📟</p>
-
-        <p id="uiBio" class="text-sm leading-relaxed opacity-90 mt-4 bg-black/30 p-3.5 rounded-xl border border-white/5 whitespace-pre-line">
-          Sign in to customize your background, font, color, bio, and YouTube/Spotify track!
-        </p>
-
-        <div class="mt-4 flex justify-center gap-2">
-          <button onclick="openModal('editModal')" id="editPageBtn" class="hidden px-4 py-2 rounded-xl accent-bg text-zinc-950 font-bold text-xs">
-            🎨 Customize Page
-          </button>
-          <button onclick="returnToMyProfile()" id="backMyProfBtn" class="hidden px-4 py-2 rounded-xl bg-white/10 font-bold text-xs">
-            ← Back to My Profile
-          </button>
-        </div>
+      <div class="hidden md:block mt-8 px-2 text-[11px] text-zinc-500 space-y-1">
+        <p>Nothing lasts forever.</p>
+        <p>Inactive lines recycle in 25d.</p>
       </div>
+    </aside>
 
-      <!-- Y2K SILVER MP3 PLAYER -->
-      <div class="mp3-shell rounded-3xl p-5 text-zinc-900 select-none max-w-xs mx-auto">
-        <div class="flex justify-between text-[10px] font-bold text-zinc-700 mb-2 px-1">
-          <span>HOTLINE // MP3-06</span>
-          <span>STEREO</span>
-        </div>
+    <!-- MAIN CONTENT STAGE -->
+    <main class="flex-1 max-w-4xl mx-auto w-full p-4 md:p-8 space-y-6">
 
-        <div class="mp3-screen rounded-lg p-2 mb-4 border-2 border-zinc-600">
-          <div class="flex justify-between text-[11px] opacity-80 px-1 mb-1">
-            <span>YT // SPOTIFY</span>
-            <span>🔋 100%</span>
+      <!-- CREATOR SPOTLIGHT (Always on Top) -->
+      <div class="neon-card rounded-xl p-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <img src="https://dicebear.com" alt="miragotadog"
+            class="w-12 h-12 rounded-full border-2 border-pink-500 bg-zinc-900 shrink-0" />
+          <div>
+            <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-pink-400 uppercase">
+              <span>✳ CREATOR SPOTLIGHT / ALWAYS ON TOP</span>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <button onclick="viewProfile('miragotadog')" class="font-bold text-sm text-white hover:underline">@miragotadog</button>
+              <span class="px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-bold">creator</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">Your host on this little corner of the internet.</p>
           </div>
-          <div id="musicEmbedContainer" class="w-full h-24 bg-black/85 rounded flex items-center justify-center text-xs text-emerald-300 text-center p-2">
-            No song linked yet.
-          </div>
         </div>
-
-        <div class="mp3-dial w-28 h-28 mx-auto rounded-full relative flex items-center justify-center border border-zinc-400">
-          <span class="absolute top-1.5 text-[9px] font-black text-zinc-600">MENU</span>
-          <span class="absolute left-2.5 text-xs font-black text-zinc-600">⏮</span>
-          <span class="absolute right-2.5 text-xs font-black text-zinc-600">⏭</span>
-          <span class="absolute bottom-1.5 text-[9px] font-black text-zinc-600">HOLD</span>
-          <div class="w-10 h-10 rounded-full bg-zinc-300 border border-zinc-400 flex items-center justify-center text-[10px] font-black text-zinc-700">06</div>
-        </div>
+        <button onclick="viewProfile('miragotadog')" class="hidden sm:inline-block px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-cyan-300 border border-cyan-500/30">
+          Visit Page
+        </button>
       </div>
-    </section>
-    <!-- TAB 2: WEEKLY MEDIA FEED -->
-    <section id="view-feed" class="hidden space-y-5">
-      <div class="glass rounded-2xl p-4">
-        <textarea id="postText" rows="2" placeholder="Share text, a photo, or a video (wipes Sunday 23:59)..."
-          class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-sm focus:outline-none"></textarea>
-        
-        <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
-          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs flex items-center gap-1.5">
-            <span>📎 Photo / Video</span>
-            <input id="postFile" type="file" accept="image/*,video/*" class="hidden" onchange="updateFileLabel()" />
-          </label>
-          <span id="fileLabel" class="text-[11px] opacity-60 truncate max-w-[150px]"></span>
+      <!-- VIEW 1: HOME FEED -->
+      <section id="view-feed" class="space-y-6">
+        <div>
+          <p class="text-[10px] font-bold tracking-widest text-cyan-400 uppercase">COMMUNITY RADIO / YOUR INNER CIRCLE</p>
+          <h1 class="text-3xl font-extrabold italic tracking-tight mt-1">Stay in the loop.</h1>
+          <p class="text-xs text-zinc-400 mt-1">Broadcasts, photos, and videos from everyone on Hotline06. Everything wipes Sunday at 23:59.</p>
+        </div>
+
+        <div class="dark-panel rounded-xl p-4">
+          <textarea id="postText" rows="2" placeholder="Drop a bulletin, photo, or video to the feed..."
+            class="w-full bg-black/50 border border-white/10 rounded-lg p-3 text-sm focus:outline-none focus:border-cyan-400"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs flex items-center gap-1.5 border border-white/10">
+              <span>📎 Photo / Video</span>
+              <input id="postFile" type="file" accept="image/*,video/*" class="hidden" onchange="updateFileLabel()" />
+            </label>
+            <span id="fileLabel" class="text-[11px] text-zinc-400 truncate max-w-[160px]"></span>
+            <button id="postBtn" onclick="publishPost()" class="px-4 py-1.5 rounded-lg accent-bg text-zinc-950 font-bold text-xs">
+              Drop Bulletin ↗
+            </button>
+          </div>
+        </div>
+
+        <div id="feedList" class="neon-card rounded-2xl p-4 min-h-[220px] space-y-4">
+          <p class="text-xs text-zinc-500 text-center py-10">Loading weekly broadcasts...</p>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CUSTOMIZABLE PROFILE + Y2K MP3 PLAYER -->
+      <section id="view-profile" class="hidden space-y-6">
+        <div class="dark-panel rounded-2xl p-6 text-center relative">
+          <button onclick="reportItem('profile', viewedUser, viewedUser)" title="Report Profile"
+            class="absolute top-4 right-4 text-xs opacity-50 hover:opacity-100">🚩</button>
+
+          <img id="uiPfp" src="https://dicebear.com" alt="PFP"
+            class="w-28 h-28 mx-auto rounded-2xl object-cover border-2 accent-border shadow-xl bg-zinc-900" />
           
-          <button id="postBtn" onclick="publishPost()" class="px-4 py-1.5 rounded-lg accent-bg text-zinc-950 font-bold text-xs">
-            Post
-          </button>
-        </div>
-      </div>
+          <h1 id="uiHandle" class="text-2xl font-extrabold mt-3">@guest</h1>
+          <p id="uiMood" class="text-xs accent-text font-semibold mt-0.5">nostalgic 📟</p>
 
-      <div id="feedList" class="space-y-4"></div>
-    </section>
+          <p id="uiBio" class="text-sm leading-relaxed opacity-90 mt-4 bg-black/35 p-4 rounded-xl border border-white/10 whitespace-pre-line max-w-lg mx-auto">
+            Sign in to customize your background, font, color, bio, and YouTube/Spotify track!
+          </p>
 
-    <!-- TAB 3: PRIVATE & GROUP CHATS -->
-    <section id="view-chat" class="hidden">
-      <div class="glass rounded-2xl p-4 flex flex-col h-[540px]">
-        <div class="flex items-center justify-between pb-3 border-b border-white/10">
-          <h2 class="font-bold text-sm">☎️ Hotline06 Messenger</h2>
-          <button onclick="createChatRoom()" class="text-xs px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-semibold">
-            + New DM / Group
-          </button>
+          <div class="mt-4 flex justify-center gap-2">
+            <button onclick="openModal('editModal')" id="profileEditBtn" class="px-4 py-2 rounded-xl accent-bg text-zinc-950 font-bold text-xs">
+              🎨 Customize Page
+            </button>
+            <button onclick="returnToMyProfile()" id="backMyProfBtn" class="hidden px-4 py-2 rounded-xl bg-white/10 font-bold text-xs">
+              ← Back to My Profile
+            </button>
+          </div>
         </div>
 
-        <div id="roomTabs" class="flex gap-1.5 overflow-x-auto py-2.5 border-b border-white/10 text-xs shrink-0"></div>
-        <div id="chatMessages" class="flex-1 overflow-y-auto py-3 space-y-2.5 text-xs"></div>
+        <!-- Y2K SILVER MP3 PLAYER -->
+        <div class="mp3-shell rounded-3xl p-5 text-zinc-900 select-none max-w-xs mx-auto">
+          <div class="flex justify-between text-[10px] font-bold text-zinc-700 mb-2 px-1">
+            <span>HOTLINE // MP3-06</span>
+            <span>STEREO</span>
+          </div>
 
-        <form onsubmit="sendChat(event)" class="pt-2 border-t border-white/10 flex gap-2">
-          <input id="chatInput" type="text" placeholder="Write a message..." required
-            class="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs focus:outline-none" />
-          <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-zinc-950 font-bold text-xs">Send</button>
-        </form>
-      </div>
-    </section>
+          <div class="mp3-screen rounded-lg p-2 mb-4 border-2 border-zinc-600">
+            <div class="flex justify-between text-[11px] opacity-80 px-1 mb-1">
+              <span>YT // SPOTIFY</span>
+              <span>🔋 100%</span>
+            </div>
+            <div id="musicEmbedContainer" class="w-full h-24 bg-black/85 rounded flex items-center justify-center text-xs text-emerald-300 text-center p-2">
+              No song linked yet.
+            </div>
+          </div>
 
-  </main>
+          <div class="mp3-dial w-28 h-28 mx-auto rounded-full relative flex items-center justify-center border border-zinc-400">
+            <span class="absolute top-1.5 text-[9px] font-black text-zinc-600">MENU</span>
+            <span class="absolute left-2.5 text-xs font-black text-zinc-600">⏮</span>
+            <span class="absolute right-2.5 text-xs font-black text-zinc-600">⏭</span>
+            <span class="absolute bottom-1.5 text-[9px] font-black text-zinc-600">HOLD</span>
+            <div class="w-10 h-10 rounded-full bg-zinc-300 border border-zinc-400 flex items-center justify-center text-[10px] font-black text-zinc-700">06</div>
+          </div>
+        </div>
+      </section>
+      <!-- VIEW 3: CLASSIC 2006 AIM BUDDY LIST & INSTANT MESSAGE WINDOW -->
+      <section id="view-chat" class="hidden">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          
+          <!-- Left Window: AIM Buddy List -->
+          <div class="md:col-span-4 aim-window overflow-hidden">
+            <div class="aim-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
+              <span>🏃 Buddy List</span>
+              <span class="bg-[#d64527] px-1.5 rounded text-[10px] border border-white/60">✕</span>
+            </div>
+            <div class="px-2 py-1 text-[11px] border-b border-zinc-400 flex gap-3 text-zinc-700">
+              <span>My AIM</span><span>People</span><span>Help</span>
+            </div>
+            <div class="p-2">
+              <div class="aim-box p-2 min-h-[260px] space-y-1.5 text-xs">
+                <p class="font-bold text-zinc-700 border-b border-zinc-300 pb-1">▼ Online Lines / Rooms</p>
+                <div id="roomTabs" class="flex flex-col gap-1"></div>
+              </div>
+              <button onclick="createChatRoom()" class="aim-btn w-full mt-2 py-1.5 text-xs font-bold flex items-center justify-center gap-1">
+                ➕ Add Buddy / Group
+              </button>
+            </div>
+          </div>
 
-  <!-- MODAL: CUSTOMIZE PAGE -->
+          <!-- Right Window: AIM Instant Message -->
+          <div class="md:col-span-8 aim-window overflow-hidden">
+            <div class="aim-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
+              <span>💬 Instant Message — Hotline06</span>
+              <div class="flex gap-1 text-[10px]">
+                <span class="bg-[#245edb] px-1.5 rounded border border-white/60">_</span>
+                <span class="bg-[#245edb] px-1.5 rounded border border-white/60">□</span>
+                <span class="bg-[#d64527] px-1.5 rounded border border-white/60">✕</span>
+              </div>
+            </div>
+            <div class="px-2.5 py-1 text-[11px] border-b border-zinc-400 flex gap-3 text-zinc-700">
+              <span>File</span><span>Edit</span><span>Insert</span><span>People</span>
+            </div>
+
+            <div class="p-2.5 space-y-2">
+              <div id="chatMessages" class="aim-box p-3 h-64 overflow-y-auto space-y-2 text-xs font-serif"></div>
+
+              <div class="flex items-center gap-2 px-1 py-0.5 text-[11px] text-zinc-700 border-y border-zinc-300">
+                <span class="font-bold text-blue-700">A</span>
+                <span class="font-bold bg-yellow-200 px-1">A</span>
+                <span class="font-bold">B</span>
+                <span class="italic">I</span>
+                <span class="underline">U</span>
+                <span class="text-blue-600 underline ml-auto">expires Sun 23:59</span>
+              </div>
+
+              <form onsubmit="sendChat(event)" class="space-y-2">
+                <input id="chatInput" type="text" placeholder="Type an instant message..." required
+                  class="aim-box w-full px-2.5 py-2 text-xs text-black focus:outline-none" />
+                
+                <div class="flex items-center justify-between pt-1">
+                  <div class="flex gap-1.5 text-[11px]">
+                    <button type="button" onclick="reportCurrentRoom()" class="aim-btn px-2.5 py-1 font-semibold">⚡ Warn</button>
+                    <button type="button" onclick="createChatRoom()" class="aim-btn px-2.5 py-1 font-semibold">➕ Add Buddy</button>
+                  </div>
+                  <button type="submit" class="aim-btn px-5 py-1 text-xs font-bold text-blue-900">
+                    📨 Send
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: CUSTOMIZE PROFILE -->
   <div id="editModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-3 max-h-[90vh] overflow-y-auto text-xs">
+    <div class="dark-panel rounded-2xl max-w-md w-full p-6 space-y-3 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex justify-between items-center">
         <h2 class="text-base font-bold">🎨 Customize Profile</h2>
         <button onclick="closeModal('editModal')" class="text-zinc-400 hover:text-white text-base">✕</button>
@@ -162,7 +257,7 @@
         <label class="block opacity-70 mb-1">Background Image (Optional)</label>
         <input id="inBgFile" type="file" accept="image/*" class="w-full mb-1.5 text-[11px]" />
         <label class="block opacity-70 mb-1">Or Background Color / Gradient</label>
-        <input id="inBgColor" type="text" placeholder="#09090b or linear-gradient(...)" class="w-full bg-black/50 border border-white/10 rounded-lg p-2" />
+        <input id="inBgColor" type="text" placeholder="#0d0d14 or linear-gradient(...)" class="w-full bg-black/50 border border-white/10 rounded-lg p-2" />
       </div>
 
       <div class="grid grid-cols-2 gap-2">
@@ -204,14 +299,14 @@
 
   <!-- MODAL: SIGN IN -->
   <div id="authModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-sm w-full p-6 space-y-4">
+    <div class="dark-panel rounded-2xl max-w-sm w-full p-6 space-y-4">
       <div class="flex justify-between items-center">
         <h2 class="text-lg font-bold">☎️ Sign In / Claim Line</h2>
         <button onclick="closeModal('authModal')" class="text-zinc-400 hover:text-white">✕</button>
       </div>
-      <p class="text-xs opacity-75">Enter a username and PIN. Use the same details on any device to sync your profile and messages.</p>
-      <input id="loginUser" type="text" placeholder="Username (e.g. hello)" class="w-full bg-black/50 border border-white/10 rounded-xl p-2.5 text-sm" />
-      <input id="loginPin" type="password" maxlength="12" placeholder="Secret PIN (e.g. 2006)" class="w-full bg-black/50 border border-white/10 rounded-xl p-2.5 text-sm" />
+      <p class="text-xs opacity-75">Enter a username and PIN. Use the same details on any device to sync your profile and AIM messages.</p>
+      <input id="loginUser" type="text" placeholder="Username (e.g. miragotadog)" class="w-full bg-black/50 border border-white/10 rounded-xl p-2.5 text-sm" />
+      <input id="loginPin" type="password" maxlength="12" placeholder="Secret PIN" class="w-full bg-black/50 border border-white/10 rounded-xl p-2.5 text-sm" />
       <button onclick="handleAuth()" class="w-full py-2.5 rounded-xl accent-bg text-zinc-950 font-bold text-sm">
         Connect
       </button>
