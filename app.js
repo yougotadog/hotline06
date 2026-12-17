@@ -34,8 +34,10 @@ let posts = [];
 
 function showTab(name) {
   ['feed', 'profile', 'chat'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
-    document.getElementById('nav-' + t).classList.toggle('active', t === name);
+    const view = document.getElementById('tab-' + t);
+    const nav = document.getElementById('nav-' + t);
+    if (view) view.classList.toggle('hidden', t !== name);
+    if (nav) nav.classList.toggle('active', t === name);
   });
 }
 
@@ -50,11 +52,13 @@ function openModal(id) {
     document.getElementById('inMood').value = currentProfile.mood || '';
     document.getElementById('inMusicUrl').value = currentProfile.music_url || '';
   }
-  document.getElementById(id).classList.remove('hidden');
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('hidden');
 }
 
 function closeModal(id) {
-  document.getElementById(id).classList.add('hidden');
+  const el = document.getElementById(id);
+  if (el) el.classList.add('hidden');
 }
 
 function getLocalSunday2359() {
@@ -67,26 +71,28 @@ function getLocalSunday2359() {
 }
 
 function updateTimer() {
+  const el = document.getElementById('wipeTimer');
+  if (!el) return;
   const diff = getLocalSunday2359() - new Date();
-  document.getElementById('wipeTimer').textContent = `WIPE: ${Math.floor(diff / 86400000)}d ${Math.floor((diff / 3600000) % 24)}h`;
+  el.textContent = 'WIPE: ' + Math.floor(diff / 86400000) + 'd ' + Math.floor((diff / 3600000) % 24) + 'h';
 }
 setInterval(updateTimer, 30000);
 updateTimer();
-
 function renderMusic(url) {
   const box = document.getElementById('musicBox');
+  if (!box) return;
   if (!url) {
     box.textContent = 'No track linked. Paste a YouTube or Spotify link in Customize!';
     return;
   }
   const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
   if (yt) {
-    box.innerHTML = `<iframe style="width:100%;height:152px;border:0;border-radius:6px;" src="https://youtube.com{yt[1]}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    box.innerHTML = '<iframe style="width:100%;height:152px;border:0;border-radius:6px;" src="https://youtube.com' + yt[1] + '" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
     return;
   }
   const sp = url.match(/open\.spotify\.com\/(track|playlist|album)\/([a-zA-Z0-9]+)/);
   if (sp) {
-    box.innerHTML = `<iframe style="width:100%;height:152px;border:0;border-radius:6px;" src="https://spotify.com{sp[1]}/${sp[2]}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+    box.innerHTML = '<iframe style="width:100%;height:152px;border:0;border-radius:6px;" src="https://spotify.com' + sp[1] + '/' + sp[2] + '?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>';
     return;
   }
   box.textContent = 'Paste a valid YouTube or Spotify track link.';
@@ -97,7 +103,8 @@ async function uploadMedia(file) {
   const fd = new FormData();
   fd.append('file', file);
   fd.append('upload_preset', CFG.CLOUDINARY_PRESET);
-  const res = await fetch(`https://cloudinary.com{CFG.CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
+  const endpoint = 'https://cloudinary.com' + CFG.CLOUDINARY_CLOUD + '/auto/upload';
+  const res = await fetch(endpoint, { method: 'POST', body: fd });
   const data = await res.json();
   if (!data.secure_url) {
     alert('Upload failed: ' + (data.error?.message || 'Check Cloudinary preset'));
@@ -123,7 +130,7 @@ async function handleAuth() {
         ...currentProfile,
         username,
         pin,
-        pfp_url: `https://dicebear.com{username}`,
+        pfp_url: 'https://dicebear.com' + username,
         last_seen: new Date().toISOString()
       };
       const { error } = await sb.from('profiles').insert(np);
@@ -140,6 +147,7 @@ async function handleAuth() {
   closeModal('authModal');
   if (sb) loadRooms();
 }
+
 function updateNav() {
   if (!loggedInUser) return;
   document.getElementById('authBtn').textContent = '@' + loggedInUser;
@@ -173,21 +181,20 @@ async function loadProfile(username) {
   }
   updateNav();
 }
-
 function applyProfile(p) {
-  document.documentElement.style.setProperty('--bg', p.bg_url ? `url('${p.bg_url}')` : (p.bg_color || '#09090f'));
+  document.documentElement.style.setProperty('--bg', p.bg_url ? "url('" + p.bg_url + "')" : (p.bg_color || '#09090f'));
   document.documentElement.style.setProperty('--accent', p.accent || '#ec4899');
   document.documentElement.style.setProperty('--txt', p.text_color || '#f4f4f5');
   document.documentElement.style.setProperty('--font', p.font || "'Inter', sans-serif");
 
-  document.getElementById('profileCard').className = `card theme-${p.card_style || 'glass'}`;
-  document.getElementById('friendsCard').className = `card theme-${p.card_style || 'glass'}`;
+  document.getElementById('profileCard').className = 'card theme-' + (p.card_style || 'glass');
+  document.getElementById('friendsCard').className = 'card theme-' + (p.card_style || 'glass');
 
   const banner = document.getElementById('uiBanner');
-  banner.style.backgroundImage = p.banner_url ? `url('${p.banner_url}')` : 'linear-gradient(90deg, #311042, #111827)';
+  banner.style.backgroundImage = p.banner_url ? "url('" + p.banner_url + "')" : 'linear-gradient(90deg, #311042, #111827)';
 
   document.getElementById('uiHandle').textContent = '@' + p.username;
-  document.getElementById('uiPfp').src = p.pfp_url || `https://dicebear.com{p.username}`;
+  document.getElementById('uiPfp').src = p.pfp_url || ('https://dicebear.com' + p.username);
   document.getElementById('uiBio').textContent = p.bio || '';
   document.getElementById('uiMood').textContent = p.mood || '';
   renderMusic(p.music_url);
@@ -214,7 +221,7 @@ function startDmWithViewed() {
   if (!loggedInUser) return openModal('authModal');
   const id = 'dm-' + [loggedInUser, viewedUser].sort().join('--');
   if (!rooms.some(r => r.id === id)) {
-    rooms.push({ id, name: `🔒 @${viewedUser}`, is_group: false, members: [loggedInUser, viewedUser] });
+    rooms.push({ id, name: '🔒 @' + viewedUser, is_group: false, members: [loggedInUser, viewedUser] });
   }
   activeRoom = id;
   showTab('chat');
@@ -249,9 +256,7 @@ async function saveProfile() {
   }
 
   const updates = {
-    pfp_url,
-    banner_url,
-    bg_url,
+    pfp_url, banner_url, bg_url,
     bg_color: newBgColor || currentProfile.bg_color || '#09090f',
     font: document.getElementById('inFont').value,
     card_style: document.getElementById('inCardStyle').value,
@@ -303,6 +308,7 @@ async function publishPost() {
   document.getElementById('fileLabel').textContent = '';
   btn.textContent = 'Drop Bulletin ↗';
 }
+
 function renderFeed() {
   const now = new Date();
   const list = posts.filter(p => (p.report_count || 0) < 3 && (!p.expires_at || new Date(p.expires_at) > now));
@@ -320,15 +326,9 @@ function renderFeed() {
 }
 
 async function reportItem(type, id, user) {
-  const reason = prompt(`Report @${user}? Enter reason:`);
+  const reason = prompt('Report @' + user + '? Enter reason:');
   if (!reason || !sb) return;
-  await sb.from('reports').insert({
-    target_type: type,
-    target_id: String(id),
-    reported_user: user,
-    reported_by: loggedInUser || 'anon',
-    reason
-  });
+  await sb.from('reports').insert({ target_type: type, target_id: String(id), reported_user: user, reported_by: loggedInUser || 'anon', reason });
   if (type === 'post') {
     const p = posts.find(x => String(x.id) === String(id));
     if (p) {
@@ -353,13 +353,10 @@ async function createGroupChat() {
   if (!loggedInUser) return openModal('authModal');
   const raw = prompt('Enter @username for a Private DM, OR a Group Name followed by usernames (e.g. "Crew: alex, luna"):');
   if (!raw) return;
-
   if (raw.startsWith('@')) {
     const partner = raw.slice(1).toLowerCase().replace(/[^a-z0-9_]/g, '');
     const id = 'dm-' + [loggedInUser, partner].sort().join('--');
-    if (!rooms.some(r => r.id === id)) {
-      rooms.push({ id, name: `🔒 @${partner}`, is_group: false, members: [loggedInUser, partner] });
-    }
+    if (!rooms.some(r => r.id === id)) rooms.push({ id, name: '🔒 @' + partner, is_group: false, members: [loggedInUser, partner] });
     activeRoom = id;
   } else {
     const parts = raw.split(':');
@@ -367,13 +364,12 @@ async function createGroupChat() {
     const invited = parts[1] ? parts[1].split(',').map(u => u.trim().toLowerCase().replace(/[^a-z0-9_]/g, '')).filter(Boolean) : [];
     const members = Array.from(new Set([loggedInUser, ...invited]));
     const id = 'grp-' + Date.now();
-    const roomObj = { id, name: `👥 ${gName}`, is_group: true, members };
+    const roomObj = { id, name: '👥 ' + gName, is_group: true, members };
     rooms.push(roomObj);
     activeRoom = id;
     if (sb) await sb.from('rooms').insert(roomObj);
   }
-  renderRooms();
-  renderChat();
+  renderRooms(); renderChat();
 }
 
 async function inviteToGroup() {
@@ -388,7 +384,7 @@ async function inviteToGroup() {
   const updatedMembers = Array.from(new Set([...(current.members || []), clean]));
   current.members = updatedMembers;
   if (sb) await sb.from('rooms').update({ members: updatedMembers }).eq('id', current.id);
-  alert(`Added @${clean} to ${current.name}!`);
+  alert('Added @' + clean + ' to ' + current.name + '!');
 }
 
 function renderChat() {
@@ -415,10 +411,7 @@ async function sendChat(e) {
   if (sb) {
     await sb.from('messages').insert(msg);
     await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('username', loggedInUser);
-  } else {
-    messages.push({ ...msg, id: Date.now() });
-    renderChat();
-  }
+  } else { messages.push({ ...msg, id: Date.now() }); renderChat(); }
 }
 
 async function loadRooms() {
@@ -431,16 +424,11 @@ async function loadRooms() {
 }
 
 async function init() {
-  updateNav();
-  renderRooms();
-  renderFeed();
+  updateNav(); renderRooms(); renderFeed();
   if (!sb) return;
   const { count } = await sb.from('profiles').select('*', { count: 'exact', head: true });
-  document.getElementById('userCount').textContent = `${(count || 0).toLocaleString()} / 30k`;
-  if (loggedInUser) {
-    await loadProfile(loggedInUser);
-    await loadRooms();
-  }
+  document.getElementById('userCount').textContent = (count || 0).toLocaleString() + ' / 30k';
+  if (loggedInUser) { await loadProfile(loggedInUser); await loadRooms(); }
   const now = new Date().toISOString();
   const { data: p } = await sb.from('posts').select('*').gt('expires_at', now).order('id', { ascending: false });
   if (p) { posts = p; renderFeed(); }
@@ -451,38 +439,31 @@ async function init() {
       m.forEach(x => {
         if (x.room.startsWith('dm-') && x.room.includes(loggedInUser) && !rooms.some(r => r.id === x.room)) {
           const partner = x.room.replace('dm-', '').split('--').find(u => u !== loggedInUser) || 'buddy';
-          rooms.push({ id: x.room, name: `🔒 @${partner}`, is_group: false, members: [loggedInUser, partner] });
+          rooms.push({ id: x.room, name: '🔒 @' + partner, is_group: false, members: [loggedInUser, partner] });
         }
       });
     }
-    renderRooms();
-    renderChat();
+    renderRooms(); renderChat();
   }
-
   sb.channel('h06-sync')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, pl => {
       if (pl.new.username === viewedUser) { currentProfile = pl.new; applyProfile(pl.new); }
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, pl => {
       if (loggedInUser && pl.new.members?.includes(loggedInUser) && !rooms.some(r => r.id === pl.new.id)) {
-        rooms.push(pl.new);
-        renderRooms();
+        rooms.push(pl.new); renderRooms();
       }
     })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, pl => {
-      posts.unshift(pl.new);
-      renderFeed();
+      posts.unshift(pl.new); renderFeed();
     })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, pl => {
       const x = pl.new;
       if (x.room.startsWith('dm-') && x.room.includes(loggedInUser) && !rooms.some(r => r.id === x.room)) {
         const partner = x.room.replace('dm-', '').split('--').find(u => u !== loggedInUser) || 'buddy';
-        rooms.push({ id: x.room, name: `🔒 @${partner}`, is_group: false, members: [loggedInUser, partner] });
-        renderRooms();
+        rooms.push({ id: x.room, name: '🔒 @' + partner, is_group: false, members: [loggedInUser, partner] }); renderRooms();
       }
-      messages.push(x);
-      renderChat();
-    })
-    .subscribe();
+      messages.push(x); renderChat();
+    }).subscribe();
 }
 init();
