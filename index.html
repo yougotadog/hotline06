@@ -3,316 +3,577 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hotline06 // Stay in the Loop</title>
-  <script src="https://tailwindcss.com"></script>
+  <title>Hotline06</title>
   <script src="https://jsdelivr.net"></script>
   <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root { --bg: #0c0c14; --accent: #ec4899; --font: 'Inter', sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: #f4f4f5;
+      font-family: var(--font);
+      min-height: 100vh;
+    }
+    button, input, textarea, select { font-family: inherit; }
+    button { cursor: pointer; border: none; }
+    .hidden { display: none !important; }
+    .topbar {
+      background: #131220; border-bottom: 1px solid #27263a;
+      padding: 12px 20px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 20;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: #fff; background: none; }
+    .brand span { color: var(--accent); }
+    .btn-accent {
+      background: var(--accent); color: #09090b; font-weight: 700;
+      padding: 7px 14px; border-radius: 8px; font-size: 12px;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08); color: #e4e4e7; font-weight: 600;
+      padding: 7px 12px; border-radius: 8px; font-size: 12px;
+    }
+    .shell { display: flex; max-width: 1050px; margin: 0 auto; min-height: calc(100vh - 55px); }
+    .sidebar {
+      width: 210px; background: #11101d; border-right: 1px solid #27263a;
+      padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+    }
+    .nav-label { font-size: 10px; font-weight: 700; color: #71717a; letter-spacing: 1px; padding: 0 10px 8px; }
+    .nav-btn {
+      background: transparent; color: #a1a1aa; text-align: left;
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    }
+    .nav-btn.active { background: rgba(236, 72, 153, 0.16); color: var(--accent); }
+    .main { flex: 1; padding: 24px; max-width: 780px; }
+    .card {
+      background: rgba(20, 19, 32, 0.9); border: 1px solid #27263a;
+      border-radius: 14px; padding: 20px; margin-bottom: 18px;
+    }
+    .spotlight {
+      border: 1px solid #22d3ee; display: flex;
+      align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .input {
+      width: 100%; background: #09090f; border: 1px solid #2e2d45;
+      color: #fff; padding: 10px 12px; border-radius: 8px;
+      font-size: 13px; margin-top: 6px;
+    }
+    .mp3 {
+      max-width: 290px; margin: 0 auto;
+      background: linear-gradient(145deg, #e4e4e7, #71717a);
+      border: 2px solid #52525b; border-radius: 24px; padding: 16px; color: #18181b;
+    }
+    .mp3-lcd {
+      background: #9ea792; border: 2px solid #52525b; border-radius: 8px;
+      padding: 8px; margin: 8px 0 14px; font-family: 'VT323', monospace;
+    }
+    .mp3-wheel {
+      width: 100px; height: 100px; margin: 0 auto; border-radius: 50%;
+      background: #f4f4f5; border: 1px solid #a1a1aa; display: flex;
+      align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #52525b;
+    }
+    .aim-grid { display: grid; grid-template-columns: 200px 1fr; gap: 14px; }
+    .aim-win {
+      background: #ece9d8; border: 3px solid #0054e3;
+      border-radius: 8px 8px 4px 4px; color: #000; font-family: Tahoma, sans-serif;
+    }
+    .aim-bar {
+      background: linear-gradient(180deg, #0997ff, #0050ee);
+      color: #fff; font-weight: bold; font-size: 12px; padding: 5px 10px;
+    }
+    .aim-white {
+      background: #fff; border: 2px inset #808080;
+      padding: 10px; height: 250px; overflow-y: auto; font-size: 13px;
+    }
+    .aim-btn {
+      background: #e3dfd3; border: 1px solid #7f9db9; padding: 5px 12px;
+      font-size: 12px; font-weight: bold; color: #000; border-radius: 3px;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-box {
+      background: #161524; border: 1px solid #3f3d5c; border-radius: 16px;
+      padding: 22px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; font-size: 13px;
+    }
+    @media (max-width: 720px) {
+      .shell { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid #27263a; padding: 10px; }
+      .nav-label { display: none; }
+      .aim-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="antialiased flex flex-col min-h-screen">
-
-  <!-- TOP HEADER BAR (DiscText Inspired) -->
-  <header class="sticky top-0 z-30 bg-[#12111d]/95 backdrop-blur border-b border-white/10 h-14 px-4 flex items-center justify-between">
-    <div class="flex items-center gap-2 cursor-pointer" onclick="switchTab('feed')">
-      <span class="font-extrabold text-lg tracking-tight">Hotline<span class="accent-text">06</span></span>
-      <span class="text-cyan-400 text-sm">✳</span>
-    </div>
-
-    <div class="hidden sm:flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-zinc-400">
-      <span>⚠️ Wipes Sunday 23:59:</span>
-      <span id="wipeCountdown" class="text-cyan-300 font-mono font-bold"></span>
-    </div>
-
-    <div class="flex items-center gap-3 text-xs">
-      <span id="userCountBadge" class="hidden md:inline text-zinc-400">0 / 30k</span>
-      <button onclick="switchTab('chat')" class="text-zinc-300 hover:text-white font-semibold">Chat hub ↗</button>
-      <button onclick="openModal('authModal')" id="authBtn" class="px-3 py-1.5 rounded-lg accent-bg text-zinc-950 font-bold">
-        Sign In
-      </button>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <button class="brand" onclick="showTab('feed')">Hotline<span>06</span> ✳</button>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span id="wipeTimer" style="font-size:11px; color:#22d3ee; font-family:monospace;"></span>
+      <span id="userCount" style="font-size:11px; color:#a1a1aa;">0 / 30k</span>
+      <button id="authBtn" class="btn-accent" onclick="openModal('authModal')">Sign In</button>
     </div>
   </header>
 
-  <!-- APP SHELL: LEFT SIDEBAR + MAIN STAGE -->
-  <div class="flex-1 flex flex-col md:flex-row">
-
-    <!-- LEFT SIDEBAR (DiscText Navigation) -->
-    <aside class="w-full md:w-56 bg-[#131221] border-b md:border-b-0 md:border-r border-white/10 p-3 md:p-4 shrink-0">
-      <p class="hidden md:block text-[10px] font-bold tracking-widest text-zinc-400 uppercase mb-3 px-2">Your Frequency</p>
-      
-      <nav class="flex md:flex-col gap-1.5 overflow-x-auto text-xs font-semibold">
-        <button onclick="switchTab('feed')" id="tabBtn-feed"
-          class="px-3 py-2 rounded-lg text-left whitespace-nowrap bg-pink-500/20 text-pink-300 border border-pink-500/30 transition">
-          Home Feed
-        </button>
-        <button onclick="switchTab('profile'); returnToMyProfile();" id="tabBtn-profile"
-          class="px-3 py-2 rounded-lg text-left whitespace-nowrap text-pink-400/80 hover:bg-white/5 transition">
-          My Profile
-        </button>
-        <button onclick="openModal('editModal')" id="editPageBtn"
-          class="hidden px-3 py-2 rounded-lg text-left whitespace-nowrap text-pink-400/80 hover:bg-white/5 transition">
-          Customize
-        </button>
-        <button onclick="switchTab('chat')" id="tabBtn-chat"
-          class="px-3 py-2 rounded-lg text-left whitespace-nowrap text-pink-400/80 hover:bg-white/5 transition">
-          Chat hub ↗
-        </button>
-      </nav>
-
-      <div class="hidden md:block mt-8 px-2 text-[11px] text-zinc-500 space-y-1">
-        <p>Nothing lasts forever.</p>
-        <p>Inactive lines recycle in 25d.</p>
-      </div>
+  <!-- MAIN SHELL -->
+  <div class="shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="nav-label">YOUR FREQUENCY</div>
+      <button id="nav-feed" class="nav-btn active" onclick="showTab('feed')">Home Feed</button>
+      <button id="nav-profile" class="nav-btn" onclick="openMyProfile()">My Profile</button>
+      <button id="nav-edit" class="nav-btn hidden" onclick="openModal('editModal')">Customize</button>
+      <button id="nav-chat" class="nav-btn" onclick="showTab('chat')">Chat Hub ↗</button>
     </aside>
 
-    <!-- MAIN CONTENT STAGE -->
-    <main class="flex-1 max-w-4xl mx-auto w-full p-4 md:p-8 space-y-6">
-
-      <!-- CREATOR SPOTLIGHT (Always on Top) -->
-      <div class="neon-card rounded-xl p-4 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <img src="https://dicebear.com" alt="miragotadog"
-            class="w-12 h-12 rounded-full border-2 border-pink-500 bg-zinc-900 shrink-0" />
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <!-- CREATOR SPOTLIGHT -->
+      <div class="card spotlight">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img src="https://dicebear.com" alt="creator" style="width:46px; height:46px; border-radius:50%; border:2px solid #ec4899; background:#09090f;" />
           <div>
-            <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-pink-400 uppercase">
-              <span>✳ CREATOR SPOTLIGHT / ALWAYS ON TOP</span>
-            </div>
-            <div class="flex items-center gap-2 mt-0.5">
-              <button onclick="viewProfile('miragotadog')" class="font-bold text-sm text-white hover:underline">@miragotadog</button>
-              <span class="px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-bold">creator</span>
-            </div>
-            <p class="text-xs text-zinc-400 mt-0.5">Your host on this little corner of the internet.</p>
+            <div style="font-size:10px; font-weight:800; color:#ec4899; letter-spacing:0.5px;">✳ CREATOR SPOTLIGHT / ALWAYS ON TOP</div>
+            <div style="font-size:14px; font-weight:700; margin-top:2px;">@miragotadog <span style="background:rgba(236,72,153,0.2); color:#f472b6; font-size:10px; padding:2px 6px; border-radius:4px;">creator</span></div>
+            <div style="font-size:12px; color:#a1a1aa;">Your host on this little corner of the internet.</div>
           </div>
         </div>
-        <button onclick="viewProfile('miragotadog')" class="hidden sm:inline-block px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-cyan-300 border border-cyan-500/30">
-          Visit Page
-        </button>
+        <button class="btn-ghost" onclick="loadProfile('miragotadog')">Visit Page</button>
       </div>
-      <!-- VIEW 1: HOME FEED -->
-      <section id="view-feed" class="space-y-6">
-        <div>
-          <p class="text-[10px] font-bold tracking-widest text-cyan-400 uppercase">COMMUNITY RADIO / YOUR INNER CIRCLE</p>
-          <h1 class="text-3xl font-extrabold italic tracking-tight mt-1">Stay in the loop.</h1>
-          <p class="text-xs text-zinc-400 mt-1">Broadcasts, photos, and videos from everyone on Hotline06. Everything wipes Sunday at 23:59.</p>
+
+      <!-- TAB 1: HOME FEED -->
+      <section id="tab-feed">
+        <div style="margin-bottom:16px;">
+          <div style="font-size:10px; font-weight:700; color:#22d3ee; letter-spacing:1px;">COMMUNITY RADIO / YOUR INNER CIRCLE</div>
+          <h1 style="font-size:28px; font-weight:800; font-style:italic; margin:4px 0;">Stay in the loop.</h1>
+          <p style="font-size:12px; color:#a1a1aa;">Broadcasts, photos, and videos from Hotline06. Everything wipes Sunday at 23:59.</p>
         </div>
 
-        <div class="dark-panel rounded-xl p-4">
-          <textarea id="postText" rows="2" placeholder="Drop a bulletin, photo, or video to the feed..."
-            class="w-full bg-black/50 border border-white/10 rounded-lg p-3 text-sm focus:outline-none focus:border-cyan-400"></textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
-            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs flex items-center gap-1.5 border border-white/10">
-              <span>📎 Photo / Video</span>
-              <input id="postFile" type="file" accept="image/*,video/*" class="hidden" onchange="updateFileLabel()" />
+        <div class="card">
+          <textarea id="postText" rows="2" class="input" style="margin-top:0;" placeholder="Drop a bulletin, photo, or video..."></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:8px;">
+            <label class="btn-ghost" style="cursor:pointer;">
+              📎 Photo / Video
+              <input id="postFile" type="file" accept="image/*,video/*" class="hidden" onchange="document.getElementById('fileLabel').textContent = this.files[0]?.name || ''" />
             </label>
-            <span id="fileLabel" class="text-[11px] text-zinc-400 truncate max-w-[160px]"></span>
-            <button id="postBtn" onclick="publishPost()" class="px-4 py-1.5 rounded-lg accent-bg text-zinc-950 font-bold text-xs">
-              Drop Bulletin ↗
-            </button>
+            <span id="fileLabel" style="font-size:11px; color:#a1a1aa;"></span>
+            <button id="postBtn" class="btn-accent" onclick="publishPost()">Drop Bulletin ↗</button>
           </div>
         </div>
 
-        <div id="feedList" class="neon-card rounded-2xl p-4 min-h-[220px] space-y-4">
-          <p class="text-xs text-zinc-500 text-center py-10">Loading weekly broadcasts...</p>
-        </div>
+        <div id="feedList"></div>
       </section>
-
-      <!-- VIEW 2: CUSTOMIZABLE PROFILE + Y2K MP3 PLAYER -->
-      <section id="view-profile" class="hidden space-y-6">
-        <div class="dark-panel rounded-2xl p-6 text-center relative">
-          <button onclick="reportItem('profile', viewedUser, viewedUser)" title="Report Profile"
-            class="absolute top-4 right-4 text-xs opacity-50 hover:opacity-100">🚩</button>
-
-          <img id="uiPfp" src="https://dicebear.com" alt="PFP"
-            class="w-28 h-28 mx-auto rounded-2xl object-cover border-2 accent-border shadow-xl bg-zinc-900" />
-          
-          <h1 id="uiHandle" class="text-2xl font-extrabold mt-3">@guest</h1>
-          <p id="uiMood" class="text-xs accent-text font-semibold mt-0.5">nostalgic 📟</p>
-
-          <p id="uiBio" class="text-sm leading-relaxed opacity-90 mt-4 bg-black/35 p-4 rounded-xl border border-white/10 whitespace-pre-line max-w-lg mx-auto">
+      <!-- TAB 2: CUSTOMIZABLE PROFILE -->
+      <section id="tab-profile" class="hidden">
+        <div class="card" style="text-align:center; position:relative;">
+          <button onclick="reportItem('profile', viewedUser, viewedUser)" style="position:absolute; top:14px; right:14px; background:none; color:#a1a1aa; font-size:14px;" title="Report">🚩</button>
+          <img id="uiPfp" src="https://dicebear.com" alt="PFP" style="width:105px; height:105px; border-radius:18px; object-fit:cover; border:2px solid var(--accent); background:#09090f; margin:0 auto;" />
+          <h2 id="uiHandle" style="font-size:22px; font-weight:800; margin-top:10px;">@guest</h2>
+          <div id="uiMood" style="font-size:12px; color:var(--accent); font-weight:600; margin-top:3px;">nostalgic 📟</div>
+          <p id="uiBio" style="font-size:13px; line-height:1.5; background:rgba(0,0,0,0.35); padding:14px; border-radius:10px; margin:14px auto; max-width:460px; white-space:pre-line;">
             Sign in to customize your background, font, color, bio, and YouTube/Spotify track!
           </p>
-
-          <div class="mt-4 flex justify-center gap-2">
-            <button onclick="openModal('editModal')" id="profileEditBtn" class="px-4 py-2 rounded-xl accent-bg text-zinc-950 font-bold text-xs">
-              🎨 Customize Page
-            </button>
-            <button onclick="returnToMyProfile()" id="backMyProfBtn" class="hidden px-4 py-2 rounded-xl bg-white/10 font-bold text-xs">
-              ← Back to My Profile
-            </button>
+          <div style="display:flex; justify-content:center; gap:8px;">
+            <button id="profileEditBtn" class="btn-accent hidden" onclick="openModal('editModal')">🎨 Customize Page</button>
+            <button id="backMyProfBtn" class="btn-ghost hidden" onclick="openMyProfile()">← Back to My Profile</button>
           </div>
         </div>
 
-        <!-- Y2K SILVER MP3 PLAYER -->
-        <div class="mp3-shell rounded-3xl p-5 text-zinc-900 select-none max-w-xs mx-auto">
-          <div class="flex justify-between text-[10px] font-bold text-zinc-700 mb-2 px-1">
-            <span>HOTLINE // MP3-06</span>
-            <span>STEREO</span>
+        <!-- Y2K MP3 PLAYER -->
+        <div class="mp3">
+          <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:800; color:#52525b;">
+            <span>HOTLINE // MP3-06</span><span>STEREO</span>
           </div>
-
-          <div class="mp3-screen rounded-lg p-2 mb-4 border-2 border-zinc-600">
-            <div class="flex justify-between text-[11px] opacity-80 px-1 mb-1">
-              <span>YT // SPOTIFY</span>
-              <span>🔋 100%</span>
+          <div class="mp3-lcd">
+            <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
+              <span>YT // SPOTIFY</span><span>🔋 100%</span>
             </div>
-            <div id="musicEmbedContainer" class="w-full h-24 bg-black/85 rounded flex items-center justify-center text-xs text-emerald-300 text-center p-2">
+            <div id="musicBox" style="height:95px; background:#111; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#6ee7b7; font-size:12px; text-align:center; padding:6px;">
               No song linked yet.
             </div>
           </div>
-
-          <div class="mp3-dial w-28 h-28 mx-auto rounded-full relative flex items-center justify-center border border-zinc-400">
-            <span class="absolute top-1.5 text-[9px] font-black text-zinc-600">MENU</span>
-            <span class="absolute left-2.5 text-xs font-black text-zinc-600">⏮</span>
-            <span class="absolute right-2.5 text-xs font-black text-zinc-600">⏭</span>
-            <span class="absolute bottom-1.5 text-[9px] font-black text-zinc-600">HOLD</span>
-            <div class="w-10 h-10 rounded-full bg-zinc-300 border border-zinc-400 flex items-center justify-center text-[10px] font-black text-zinc-700">06</div>
-          </div>
+          <div class="mp3-wheel">06</div>
         </div>
       </section>
-      <!-- VIEW 3: CLASSIC 2006 AIM BUDDY LIST & INSTANT MESSAGE WINDOW -->
-      <section id="view-chat" class="hidden">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-          
-          <!-- Left Window: AIM Buddy List -->
-          <div class="md:col-span-4 aim-window overflow-hidden">
-            <div class="aim-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
-              <span>🏃 Buddy List</span>
-              <span class="bg-[#d64527] px-1.5 rounded text-[10px] border border-white/60">✕</span>
-            </div>
-            <div class="px-2 py-1 text-[11px] border-b border-zinc-400 flex gap-3 text-zinc-700">
-              <span>My AIM</span><span>People</span><span>Help</span>
-            </div>
-            <div class="p-2">
-              <div class="aim-box p-2 min-h-[260px] space-y-1.5 text-xs">
-                <p class="font-bold text-zinc-700 border-b border-zinc-300 pb-1">▼ Online Lines / Rooms</p>
-                <div id="roomTabs" class="flex flex-col gap-1"></div>
+
+      <!-- TAB 3: 2006 AIM CHAT HUB -->
+      <section id="tab-chat" class="hidden">
+        <div class="aim-grid">
+          <div class="aim-win">
+            <div class="aim-bar">🏃 Buddy List</div>
+            <div style="padding:8px;">
+              <div class="aim-white" style="height:230px;">
+                <div style="font-weight:bold; font-size:11px; border-bottom:1px solid #ccc; padding-bottom:4px; margin-bottom:6px;">▼ Active Lines</div>
+                <div id="roomList" style="display:flex; flex-direction:column; gap:4px;"></div>
               </div>
-              <button onclick="createChatRoom()" class="aim-btn w-full mt-2 py-1.5 text-xs font-bold flex items-center justify-center gap-1">
-                ➕ Add Buddy / Group
-              </button>
+              <button class="aim-btn" style="width:100%; margin-top:8px;" onclick="createRoom()">➕ Add Buddy / Group</button>
             </div>
           </div>
 
-          <!-- Right Window: AIM Instant Message -->
-          <div class="md:col-span-8 aim-window overflow-hidden">
-            <div class="aim-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
-              <span>💬 Instant Message — Hotline06</span>
-              <div class="flex gap-1 text-[10px]">
-                <span class="bg-[#245edb] px-1.5 rounded border border-white/60">_</span>
-                <span class="bg-[#245edb] px-1.5 rounded border border-white/60">□</span>
-                <span class="bg-[#d64527] px-1.5 rounded border border-white/60">✕</span>
-              </div>
-            </div>
-            <div class="px-2.5 py-1 text-[11px] border-b border-zinc-400 flex gap-3 text-zinc-700">
-              <span>File</span><span>Edit</span><span>Insert</span><span>People</span>
-            </div>
-
-            <div class="p-2.5 space-y-2">
-              <div id="chatMessages" class="aim-box p-3 h-64 overflow-y-auto space-y-2 text-xs font-serif"></div>
-
-              <div class="flex items-center gap-2 px-1 py-0.5 text-[11px] text-zinc-700 border-y border-zinc-300">
-                <span class="font-bold text-blue-700">A</span>
-                <span class="font-bold bg-yellow-200 px-1">A</span>
-                <span class="font-bold">B</span>
-                <span class="italic">I</span>
-                <span class="underline">U</span>
-                <span class="text-blue-600 underline ml-auto">expires Sun 23:59</span>
-              </div>
-
-              <form onsubmit="sendChat(event)" class="space-y-2">
-                <input id="chatInput" type="text" placeholder="Type an instant message..." required
-                  class="aim-box w-full px-2.5 py-2 text-xs text-black focus:outline-none" />
-                
-                <div class="flex items-center justify-between pt-1">
-                  <div class="flex gap-1.5 text-[11px]">
-                    <button type="button" onclick="reportCurrentRoom()" class="aim-btn px-2.5 py-1 font-semibold">⚡ Warn</button>
-                    <button type="button" onclick="createChatRoom()" class="aim-btn px-2.5 py-1 font-semibold">➕ Add Buddy</button>
-                  </div>
-                  <button type="submit" class="aim-btn px-5 py-1 text-xs font-bold text-blue-900">
-                    📨 Send
-                  </button>
+          <div class="aim-win">
+            <div class="aim-bar">💬 Instant Message — Hotline06</div>
+            <div style="padding:8px;">
+              <div id="chatBox" class="aim-white"></div>
+              <form onsubmit="sendChat(event)" style="margin-top:8px;">
+                <input id="chatInput" type="text" required placeholder="Type an instant message..." style="width:100%; padding:7px; border:2px inset #808080; font-size:13px;" />
+                <div style="display:flex; justify-content:space-between; margin-top:8px;">
+                  <button type="button" class="aim-btn" onclick="reportItem('chat_room', activeRoom, activeRoom)">⚡ Warn</button>
+                  <button type="submit" class="aim-btn" style="color:#0000aa;">📨 Send</button>
                 </div>
               </form>
             </div>
           </div>
-
         </div>
       </section>
-
     </main>
   </div>
-
-  <!-- MODAL: CUSTOMIZE PROFILE -->
-  <div id="editModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="dark-panel rounded-2xl max-w-md w-full p-6 space-y-3 max-h-[90vh] overflow-y-auto text-xs">
-      <div class="flex justify-between items-center">
-        <h2 class="text-base font-bold">🎨 Customize Profile</h2>
-        <button onclick="closeModal('editModal')" class="text-zinc-400 hover:text-white text-base">✕</button>
+  <!-- MODAL: CUSTOMIZE -->
+  <div id="editModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:16px; font-weight:800;">🎨 Customize Page</h3>
+        <button onclick="closeModal('editModal')" style="background:none; color:#a1a1aa; font-size:16px;">✕</button>
       </div>
+      <label style="color:#a1a1aa;">Profile Picture (Upload)</label>
+      <input id="inPfpFile" type="file" accept="image/*" class="input" />
 
-      <div>
-        <label class="block opacity-70 mb-1">Profile Picture (Upload Image)</label>
-        <input id="inPfpFile" type="file" accept="image/*" class="w-full text-[11px]" />
-      </div>
+      <div style="margin-top:10px;"><label style="color:#a1a1aa;">Background Image (Upload)</label></div>
+      <input id="inBgFile" type="file" accept="image/*" class="input" />
 
-      <div>
-        <label class="block opacity-70 mb-1">Background Image (Optional)</label>
-        <input id="inBgFile" type="file" accept="image/*" class="w-full mb-1.5 text-[11px]" />
-        <label class="block opacity-70 mb-1">Or Background Color / Gradient</label>
-        <input id="inBgColor" type="text" placeholder="#0d0d14 or linear-gradient(...)" class="w-full bg-black/50 border border-white/10 rounded-lg p-2" />
-      </div>
+      <div style="margin-top:10px;"><label style="color:#a1a1aa;">Or Background Color / Gradient</label></div>
+      <input id="inBgColor" type="text" class="input" placeholder="#0c0c14 or linear-gradient(...)" />
 
-      <div class="grid grid-cols-2 gap-2">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
         <div>
-          <label class="block opacity-70 mb-1">Font Style</label>
-          <select id="inFont" class="w-full bg-zinc-900 border border-white/10 rounded-lg p-2">
+          <label style="color:#a1a1aa;">Font</label>
+          <select id="inFont" class="input">
             <option value="'Inter', sans-serif">Modern Clean</option>
             <option value="'Space Grotesk', sans-serif">Grotesk</option>
-            <option value="'VT323', monospace">Y2K Pixel LCD</option>
+            <option value="'VT323', monospace">Y2K Pixel</option>
             <option value="'Comic Neue', cursive">2006 Casual</option>
           </select>
         </div>
         <div>
-          <label class="block opacity-70 mb-1">Accent Color</label>
-          <input id="inAccent" type="color" class="w-full h-9 bg-black/50 border border-white/10 rounded-lg p-1" />
+          <label style="color:#a1a1aa;">Accent Color</label>
+          <input id="inAccent" type="color" class="input" style="height:39px; padding:3px;" />
         </div>
       </div>
 
-      <div>
-        <label class="block opacity-70 mb-1">Bio</label>
-        <textarea id="inBio" rows="3" class="w-full bg-black/50 border border-white/10 rounded-lg p-2"></textarea>
-      </div>
+      <div style="margin-top:10px;"><label style="color:#a1a1aa;">Bio</label></div>
+      <textarea id="inBio" rows="3" class="input"></textarea>
 
-      <div>
-        <label class="block opacity-70 mb-1">Mood</label>
-        <input id="inMood" type="text" class="w-full bg-black/50 border border-white/10 rounded-lg p-2" />
-      </div>
+      <div style="margin-top:10px;"><label style="color:#a1a1aa;">Mood</label></div>
+      <input id="inMood" type="text" class="input" />
 
-      <div>
-        <label class="block opacity-70 mb-1">YouTube or Spotify Track Link</label>
-        <input id="inMusicUrl" type="text" placeholder="https://spotify.com... or https://youtu.be..." class="w-full bg-black/50 border border-white/10 rounded-lg p-2" />
-      </div>
+      <div style="margin-top:10px;"><label style="color:#a1a1aa;">YouTube or Spotify Track Link</label></div>
+      <input id="inMusicUrl" type="text" class="input" placeholder="https://spotify.com... or https://youtu.be..." />
 
-      <button id="saveBtn" onclick="saveProfile()" class="w-full py-2.5 rounded-xl accent-bg text-zinc-950 font-bold text-sm">
-        Save &amp; Sync Devices
-      </button>
+      <button id="saveBtn" class="btn-accent" style="width:100%; margin-top:14px; padding:10px;" onclick="saveProfile()">Save &amp; Sync Devices</button>
     </div>
   </div>
 
   <!-- MODAL: SIGN IN -->
-  <div id="authModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="dark-panel rounded-2xl max-w-sm w-full p-6 space-y-4">
-      <div class="flex justify-between items-center">
-        <h2 class="text-lg font-bold">☎️ Sign In / Claim Line</h2>
-        <button onclick="closeModal('authModal')" class="text-zinc-400 hover:text-white">✕</button>
+  <div id="authModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:16px; font-weight:800;">☎️ Connect Line</h3>
+        <button onclick="closeModal('authModal')" style="background:none; color:#a1a1aa; font-size:16px;">✕</button>
       </div>
-      <p class="text-xs opacity-75">Enter a username and PIN. Use the same details on any device to sync your profile and AIM messages.</p>
-      <input id="loginUser" type="text" placeholder="Username (e.g. miragotadog)" class="w-full bg-black/50 border border-white/10 rounded-xl p-2.5 text-sm" />
-      <input id="loginPin" type="password" maxlength="12" placeholder="Secret PIN" class="w-full bg-black/50 border border-white/10 rounded-xl p-2.5 text-sm" />
-      <button onclick="handleAuth()" class="w-full py-2.5 rounded-xl accent-bg text-zinc-950 font-bold text-sm">
-        Connect
-      </button>
+      <p style="font-size:12px; color:#a1a1aa; margin-bottom:10px;">Enter a username and PIN. Use the same login on any device to sync your profile and messages.</p>
+      <input id="loginUser" type="text" class="input" placeholder="Username (e.g. miragotadog)" />
+      <input id="loginPin" type="password" class="input" placeholder="Secret PIN" />
+      <button class="btn-accent" style="width:100%; margin-top:12px; padding:10px;" onclick="handleAuth()">Connect</button>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+    // PASTE YOUR 4 KEYS INSIDE THE QUOTES BELOW:
+    const SUPABASE_URL = '';
+    const SUPABASE_ANON_KEY = '';
+    const CLOUDINARY_CLOUD = '';
+    const CLOUDINARY_PRESET = '';
+
+    const MAX_USERS = 30000;
+    const sb = (SUPABASE_URL && SUPABASE_ANON_KEY) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    let loggedInUser = localStorage.getItem('h06_user') || '';
+    let viewedUser = loggedInUser || 'guest';
+    let activeRoom = 'global-lobby';
+    let currentProfile = {
+      username: 'guest', pfp_url: 'https://dicebear.com',
+      bg_url: '', bg_color: '#0c0c14', font: "'Inter', sans-serif", accent: '#ec4899',
+      bio: 'Sign in to customize your background, font, color, bio, and YouTube/Spotify track!',
+      mood: 'nostalgic 📟', music_url: ''
+    };
+    let rooms = [{ id: 'global-lobby', label: '🌐 Lobby' }, { id: 'night-owls', label: '🌙 Night Owls' }];
+    let messages = [];
+    let posts = [];
+    function showTab(name) {
+      ['feed', 'profile', 'chat'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('nav-' + t).classList.toggle('active', t === name);
+      });
+    }
+
+    function openModal(id) {
+      if (id === 'editModal') {
+        document.getElementById('inBgColor').value = currentProfile.bg_color || '#0c0c14';
+        document.getElementById('inFont').value = currentProfile.font || "'Inter', sans-serif";
+        document.getElementById('inAccent').value = currentProfile.accent || '#ec4899';
+        document.getElementById('inBio').value = currentProfile.bio || '';
+        document.getElementById('inMood').value = currentProfile.mood || '';
+        document.getElementById('inMusicUrl').value = currentProfile.music_url || '';
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function getLocalSunday2359() {
+      const now = new Date();
+      const sun = new Date(now);
+      sun.setDate(now.getDate() + ((7 - now.getDay()) % 7));
+      sun.setHours(23, 59, 0, 0);
+      if (sun <= now) sun.setDate(sun.getDate() + 7);
+      return sun;
+    }
+
+    function updateTimer() {
+      const diff = getLocalSunday2359() - new Date();
+      document.getElementById('wipeTimer').textContent = `WIPE: ${Math.floor(diff/86400000)}d ${Math.floor((diff/3600000)%24)}h`;
+    }
+    setInterval(updateTimer, 30000); updateTimer();
+
+    function renderMusic(url) {
+      const box = document.getElementById('musicBox');
+      if (!url) { box.textContent = 'No song linked yet.'; return; }
+      const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (yt) { box.innerHTML = `<iframe style="width:100%;height:100%;border:0;" src="https://youtube.com{yt[1]}" allowfullscreen></iframe>`; return; }
+      const sp = url.match(/open\.spotify\.com\/(track|playlist|album)\/([a-zA-Z0-9]+)/);
+      if (sp) { box.innerHTML = `<iframe style="width:100%;height:100%;border:0;" src="https://spotify.com{sp[1]}/${sp[2]}?theme=0"></iframe>`; return; }
+      box.textContent = 'Paste a YouTube or Spotify link.';
+    }
+
+    async function uploadMedia(file) {
+      if (!CLOUDINARY_CLOUD || !CLOUDINARY_PRESET) return URL.createObjectURL(file);
+      const fd = new FormData();
+      fd.append('file', file); fd.append('upload_preset', CLOUDINARY_PRESET);
+      const res = await fetch(`https://cloudinary.com{CLOUDINARY_CLOUD}/auto/upload`, { method: 'POST', body: fd });
+      const data = await res.json();
+      return data.secure_url ? data.secure_url.replace('/upload/', '/upload/f_auto,q_auto/') : '';
+    }
+
+    async function handleAuth() {
+      const username = document.getElementById('loginUser').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const pin = document.getElementById('loginPin').value.trim();
+      if (!username || !pin) return alert('Enter both username and PIN.');
+      if (sb) {
+        const { data: ex } = await sb.from('profiles').select('*').eq('username', username).single();
+        if (ex) {
+          if (ex.pin !== pin) return alert('Wrong PIN.');
+          await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('username', username);
+          currentProfile = ex;
+        } else {
+          const { count } = await sb.from('profiles').select('*', { count: 'exact', head: true });
+          if (count >= MAX_USERS) return alert('Hotline06 lines full (30,000/30,000).');
+          const np = { ...currentProfile, username, pin, pfp_url: `https://dicebear.com{username}`, last_seen: new Date().toISOString() };
+          await sb.from('profiles').insert(np); currentProfile = np;
+        }
+      }
+      loggedInUser = username; viewedUser = username; localStorage.setItem('h06_user', username);
+      updateNav(); applyProfile(currentProfile); closeModal('authModal');
+    }
+    function updateNav() {
+      if (!loggedInUser) return;
+      document.getElementById('authBtn').textContent = '@' + loggedInUser;
+      document.getElementById('nav-edit').classList.remove('hidden');
+      document.getElementById('profileEditBtn').classList.toggle('hidden', viewedUser !== loggedInUser);
+      document.getElementById('backMyProfBtn').classList.toggle('hidden', viewedUser === loggedInUser);
+    }
+
+    function openMyProfile() {
+      if (loggedInUser) loadProfile(loggedInUser);
+      else showTab('profile');
+    }
+
+    async function loadProfile(username) {
+      viewedUser = username;
+      showTab('profile');
+      if (sb) {
+        const { data } = await sb.from('profiles').select('*').eq('username', username).single();
+        if (data) { currentProfile = data; applyProfile(data); }
+      }
+      updateNav();
+    }
+
+    function applyProfile(p) {
+      document.documentElement.style.setProperty('--bg', p.bg_url ? `url('${p.bg_url}')` : p.bg_color);
+      document.documentElement.style.setProperty('--accent', p.accent);
+      document.documentElement.style.setProperty('--font', p.font);
+      document.getElementById('uiHandle').textContent = '@' + p.username;
+      document.getElementById('uiPfp').src = p.pfp_url;
+      document.getElementById('uiBio').textContent = p.bio;
+      document.getElementById('uiMood').textContent = p.mood;
+      renderMusic(p.music_url);
+    }
+
+    async function saveProfile() {
+      if (!loggedInUser) return;
+      const btn = document.getElementById('saveBtn');
+      btn.textContent = 'Saving...';
+      let pfp_url = currentProfile.pfp_url;
+      if (document.getElementById('inPfpFile').files[0]) pfp_url = await uploadMedia(document.getElementById('inPfpFile').files[0]);
+      let bg_url = currentProfile.bg_url;
+      if (document.getElementById('inBgFile').files[0]) bg_url = await uploadMedia(document.getElementById('inBgFile').files[0]);
+      else if (document.getElementById('inBgColor').value.trim() !== currentProfile.bg_color) bg_url = '';
+      const up = {
+        username: loggedInUser, pfp_url, bg_url,
+        bg_color: document.getElementById('inBgColor').value.trim() || currentProfile.bg_color,
+        font: document.getElementById('inFont').value, accent: document.getElementById('inAccent').value,
+        bio: document.getElementById('inBio').value, mood: document.getElementById('inMood').value,
+        music_url: document.getElementById('inMusicUrl').value.trim(), last_seen: new Date().toISOString()
+      };
+      currentProfile = { ...currentProfile, ...up };
+      applyProfile(currentProfile);
+      if (sb) await sb.from('profiles').update(up).eq('username', loggedInUser);
+      btn.textContent = 'Save & Sync Devices';
+      closeModal('editModal');
+    }
+
+    async function publishPost() {
+      if (!loggedInUser) return openModal('authModal');
+      const text = document.getElementById('postText').value.trim();
+      const file = document.getElementById('postFile').files[0];
+      if (!text && !file) return;
+      const btn = document.getElementById('postBtn');
+      btn.textContent = 'Uploading...';
+      let media_url = '', media_type = '';
+      if (file) {
+        media_type = file.type.startsWith('video') ? 'video' : 'image';
+        media_url = await uploadMedia(file);
+      }
+      const post = { author: loggedInUser, text, media_url, media_type, report_count: 0, expires_at: getLocalSunday2359().toISOString() };
+      if (sb) {
+        await sb.from('posts').insert(post);
+        await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('username', loggedInUser);
+      } else { posts.unshift({ ...post, id: Date.now() }); renderFeed(); }
+      document.getElementById('postText').value = '';
+      document.getElementById('postFile').value = '';
+      document.getElementById('fileLabel').textContent = '';
+      btn.textContent = 'Drop Bulletin ↗';
+    }
+    function renderFeed() {
+      const now = new Date();
+      const list = posts.filter(p => (p.report_count || 0) < 3 && (!p.expires_at || new Date(p.expires_at) > now));
+      document.getElementById('feedList').innerHTML = list.length ? list.map(p => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
+            <button onclick="loadProfile('${p.author}')" style="background:none; color:var(--accent); font-weight:700;">@${p.author}</button>
+            <button onclick="reportItem('post', '${p.id}', '${p.author}')" style="background:none; color:#71717a; font-size:11px;">🚩 Report</button>
+          </div>
+          ${p.text ? `<p style="font-size:14px; line-height:1.5; white-space:pre-line; margin-bottom:8px;">${p.text}</p>` : ''}
+          ${p.media_url && p.media_type === 'image' ? `<img src="${p.media_url}" loading="lazy" style="width:100%; max-height:340px; object-fit:cover; border-radius:10px;" />` : ''}
+          ${p.media_url && p.media_type === 'video' ? `<video src="${p.media_url}" preload="metadata" controls style="width:100%; max-height:340px; border-radius:10px;"></video>` : ''}
+        </div>
+      `).join('') : '<div class="card" style="text-align:center; color:#71717a; font-size:12px;">No bulletins yet this week. Drop the first one!</div>';
+    }
+
+    async function reportItem(type, id, user) {
+      const reason = prompt(`Report @${user}? Enter reason:`);
+      if (!reason || !sb) return;
+      await sb.from('reports').insert({ target_type: type, target_id: String(id), reported_user: user, reported_by: loggedInUser || 'anon', reason });
+      if (type === 'post') {
+        const p = posts.find(x => String(x.id) === String(id));
+        if (p) { p.report_count = (p.report_count || 0) + 1; await sb.from('posts').update({ report_count: p.report_count }).eq('id', p.id); renderFeed(); }
+      }
+      alert('Reported. Items with 3+ reports auto-hide.');
+    }
+
+    function renderRooms() {
+      document.getElementById('roomList').innerHTML = rooms.map(r => `
+        <button onclick="activeRoom='${r.id}'; renderRooms(); renderChat();"
+          style="text-align:left; padding:4px 6px; border-radius:3px; font-size:12px; background:${activeRoom === r.id ? '#316ac5' : 'transparent'}; color:${activeRoom === r.id ? '#fff' : '#000'}; font-weight:${activeRoom === r.id ? 'bold' : 'normal'};">
+          ${r.label}
+        </button>
+      `).join('');
+    }
+
+    function createRoom() {
+      if (!loggedInUser) return openModal('authModal');
+      const val = prompt('Enter @username for Private DM, or Group Chat name:');
+      if (!val) return;
+      const isDm = val.startsWith('@');
+      const clean = (isDm ? val.slice(1) : val).toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const id = isDm ? 'dm-' + [loggedInUser, clean].sort().join('--') : 'grp-' + clean;
+      if (!rooms.some(r => r.id === id)) rooms.push({ id, label: isDm ? `🔒 @${clean}` : `👥 ${val}` });
+      activeRoom = id; renderRooms(); renderChat();
+    }
+
+    function renderChat() {
+      const now = new Date();
+      const box = document.getElementById('chatBox');
+      const list = messages.filter(m => m.room === activeRoom && (!m.expires_at || new Date(m.expires_at) > now));
+      box.innerHTML = list.map(m => `
+        <div style="margin-bottom:6px; line-height:1.4;">
+          <button onclick="loadProfile('${m.sender}')" style="background:none; font-weight:bold; color:${m.sender === loggedInUser ? '#cc0000' : '#0000cc'};">${m.sender}:</button>
+          <span>${m.text}</span>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChat(e) {
+      e.preventDefault();
+      if (!loggedInUser) return openModal('authModal');
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      const msg = { room: activeRoom, sender: loggedInUser, text, expires_at: getLocalSunday2359().toISOString() };
+      inp.value = '';
+      if (sb) {
+        await sb.from('messages').insert(msg);
+        await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('username', loggedInUser);
+      } else { messages.push({ ...msg, id: Date.now() }); renderChat(); }
+    }
+
+    async function init() {
+      updateNav(); renderRooms(); renderFeed();
+      if (!sb) return;
+      const { count } = await sb.from('profiles').select('*', { count: 'exact', head: true });
+      document.getElementById('userCount').textContent = `${(count || 0).toLocaleString()} / 30k`;
+      if (loggedInUser) await loadProfile(loggedInUser);
+      const now = new Date().toISOString();
+      const { data: p } = await sb.from('posts').select('*').gt('expires_at', now).order('id', { ascending: false });
+      if (p) { posts = p; renderFeed(); }
+      const { data: m } = await sb.from('messages').select('*').gt('expires_at', now).order('id', { ascending: true });
+      if (m) {
+        messages = m;
+        if (loggedInUser) m.forEach(x => {
+          if (x.room.startsWith('dm-') && x.room.includes(loggedInUser) && !rooms.some(r => r.id === x.room)) {
+            const partner = x.room.replace('dm-', '').split('--').find(u => u !== loggedInUser) || 'buddy';
+            rooms.push({ id: x.room, label: `🔒 @${partner}` });
+          }
+        });
+        renderRooms(); renderChat();
+      }
+      sb.channel('h06').on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, pl => {
+        if (pl.new.username === viewedUser) { currentProfile = pl.new; applyProfile(pl.new); }
+      }).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, pl => {
+        posts.unshift(pl.new); renderFeed();
+      }).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, pl => {
+        const x = pl.new;
+        if (x.room.startsWith('dm-') && x.room.includes(loggedInUser) && !rooms.some(r => r.id === x.room)) {
+          const partner = x.room.replace('dm-', '').split('--').find(u => u !== loggedInUser) || 'buddy';
+          rooms.push({ id: x.room, label: `🔒 @${partner}` }); renderRooms();
+        }
+        messages.push(x); renderChat();
+      }).subscribe();
+    }
+    init();
+  </script>
 </body>
 </html>
+
