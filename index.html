@@ -193,68 +193,89 @@
   <script src="./app.js" onerror="document.getElementById('toast').textContent='app.js could not load. Make sure it is beside index.html and named app.js.';document.getElementById('toast').classList.remove('hidden')"></script>
 <!-- Hotline06 Per-Profile Wallpaper + Fixed User Browser -->
 <script>
+<!-- Hotline06 Per-Profile Wallpaper + Fixed User Browser -->
+<script>
 (function() {
-  // PASTE YOUR SUPABASE URL AND ANON KEY HERE:
+  // PASTE YOUR SUPABASE URL AND PUBLISHABLE KEY HERE:
   const SUPABASE_URL = 'https://kvuudvopveswqbrotyer.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_kj9tE4ErnZYdnG4rr9ntMg_XwYLT3Re';
 
+  // 1. Reads ONLY your own @username from the sidebar (ignores posts & chats)
   function getCurrentUser() {
-    const match = document.body.innerText.match(/@[a-zA-Z0-9_.-]+/);
-    return match ? match[0].replace('@', '').toLowerCase() : null;
+    const sidebar = document.querySelector('nav, aside, [class*="sidebar"], [class*="Sidebar"]') || document.body;
+    const match = sidebar.innerText.match(/@([a-zA-Z0-9_.-]+)/);
+    return match ? match[1].toLowerCase() : null;
   }
 
-  // Finds whose profile you are currently viewing (defaults to your own)
-  function getViewedUsername() {
-    const allHandles = Array.from(document.body.innerText.matchAll(/@([a-zA-Z0-9_.-]+)/g)).map(m => m[1].toLowerCase());
-    // If viewing another user's profile page, their handle appears in the main heading
-    const h = document.querySelector('h1, h2');
-    const hMatch = h && h.innerText.match(/@([a-zA-Z0-9_.-]+)/);
-    return hMatch ? hMatch[1].toLowerCase() : (allHandles[0] || null);
+  // 2. Checks if you are viewing a specific user's profile page; otherwise uses YOUR username
+  function getTargetProfileUser() {
+    const me = getCurrentUser();
+    const header = document.querySelector('main h1, main h2, h1, h2');
+    const headerText = header ? header.innerText : '';
+    // Only switch to another user's wallpaper if their @handle is in the main profile title
+    const profileMatch = headerText.match(/@([a-zA-Z0-9_.-]+)/);
+    if (profileMatch) return profileMatch[1].toLowerCase();
+    return me;
   }
 
-  let lastAppliedUrl = '';
-  async function syncProfileBg() {
+  let cachedProfiles = [];
+  let lastAppliedKey = '';
+
+  async function refreshProfilesCache() {
     if (!SUPABASE_URL.startsWith('http')) return;
-    const targetUser = getViewedUsername();
-    if (!targetUser) return;
-
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*`, {
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
       });
-      const profiles = await res.json();
-      if (!Array.isArray(profiles)) return;
-
-      const prof = profiles.find(p => {
-        const name = (p.username || p.handle || p.display_name || p.full_name || p.email?.split('@')[0] || '').replace('@', '').toLowerCase();
-        return name === targetUser;
-      });
-
-      const bgUrl = prof && prof.bg_url ? prof.bg_url : '';
-      if (bgUrl === lastAppliedUrl) return;
-      lastAppliedUrl = bgUrl;
-
-      document.querySelectorAll('body, main, div, section').forEach(el => {
-        const bg = getComputedStyle(el).backgroundColor;
-        const isMain = el === document.body || el.tagName === 'MAIN' ||
-          (el.offsetWidth > window.innerWidth * 0.5 && el.offsetHeight > 350 &&
-          (bg === 'rgb(255, 255, 255)' || bg === 'rgb(247, 244, 250)' || bg === 'rgb(250, 248, 252)' || bg.includes('248')));
-        if (isMain) {
-          el.style.setProperty('background-image', bgUrl ? `url("${bgUrl}")` : 'none', 'important');
-          el.style.setProperty('background-size', 'cover', 'important');
-          el.style.setProperty('background-position', 'center', 'important');
-          el.style.setProperty('background-attachment', 'fixed', 'important');
-        }
-      });
+      const data = await res.json();
+      if (Array.isArray(data)) cachedProfiles = data;
     } catch (e) {}
   }
 
-  window.H06 = { SUPABASE_URL, SUPABASE_KEY, getCurrentUser, syncProfileBg, resetCache: () => { lastAppliedUrl = 'FORCE'; } };
+  function applyProfileBg(force = false) {
+    const targetUser = getTargetProfileUser();
+    if (!targetUser || !cachedProfiles.length) return;
+
+    const prof = cachedProfiles.find(p => {
+      const name = (p.username || p.handle || p.display_name || p.full_name || p.email?.split('@')[0] || '').replace('@', '').toLowerCase();
+      return name === targetUser;
+    });
+
+    const bgUrl = prof && prof.bg_url ? prof.bg_url : '';
+    const stateKey = `${targetUser}::${bgUrl}`;
+    if (!force && stateKey === lastAppliedKey) return;
+    lastAppliedKey = stateKey;
+
+    // Paint ONLY the main right-hand content canvas (never inner post cards or sidebar)
+    const mainCanvas = document.querySelector('main') ||
+      Array.from(document.querySelectorAll('div')).find(el =>
+        el.offsetWidth > window.innerWidth * 0.6 &&
+        el.offsetHeight > window.innerHeight * 0.7 &&
+        el.offsetLeft > 120
+      ) || document.body;
+
+    if (mainCanvas) {
+      mainCanvas.style.setProperty('background-image', bgUrl ? `url("${bgUrl}")` : 'none', 'important');
+      mainCanvas.style.setProperty('background-size', 'cover', 'important');
+      mainCanvas.style.setProperty('background-position', 'center', 'important');
+      mainCanvas.style.setProperty('background-attachment', 'fixed', 'important');
+    }
+  }
+
+  refreshProfilesCache();
+  setInterval(refreshProfilesCache, 8000);
+
+  window.H06 = {
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    getCurrentUser,
+    syncProfileBg: async (force) => { if (force) await refreshProfilesCache(); applyProfileBg(force); }
+  };
 })();
 </script>
 <script>
 (function() {
-  const { SUPABASE_URL, SUPABASE_KEY, getCurrentUser, syncProfileBg, resetCache } = window.H06;
+  const { SUPABASE_URL, SUPABASE_KEY, getCurrentUser, syncProfileBg } = window.H06;
 
   function buildUI() {
     if (document.getElementById('h06-bar')) return;
@@ -277,7 +298,7 @@
     document.body.appendChild(bar);
     document.body.appendChild(panel);
 
-    // Save uploaded wallpaper ONLY to the logged-in user's row in Supabase
+    // Save uploaded wallpaper ONLY to YOUR profile row in Supabase
     bar.querySelector('#h06-file-in').onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -285,7 +306,7 @@
       reader.onload = async (ev) => {
         const dataUrl = ev.target.result;
         const me = getCurrentUser();
-        if (!me) return alert('Could not detect your @username!');
+        if (!me) return alert('Could not detect your @username from the sidebar!');
 
         const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=*`, {
           headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
@@ -302,14 +323,13 @@
             headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ bg_url: dataUrl })
           });
-          resetCache();
-          syncProfileBg();
+          await syncProfileBg(true);
         }
       };
       reader.readAsDataURL(file);
     };
 
-    // Fixed Browse Users (works regardless of column naming)
+    // Browse Users (excludes yourself cleanly so you only see other members)
     bar.querySelector('#h06-users-btn').onclick = async () => {
       panel.style.display = panel.style.display === 'block' && panel.dataset.tab === 'users' ? 'none' : 'block';
       panel.dataset.tab = 'users';
@@ -322,19 +342,14 @@
         });
         const users = await res.json();
 
-        if (!Array.isArray(users)) {
-          panel.innerHTML = `<div style="font-size:12px;color:#c53030;">Error: ${users.message || 'Check Supabase keys'}</div>`;
-          return;
-        }
-
         function renderUsers(q = '') {
-          const list = users.filter(u => {
+          const list = (Array.isArray(users) ? users : []).filter(u => {
             const raw = (u.username || u.handle || u.display_name || u.full_name || u.email?.split('@')[0] || '').replace('@', '').toLowerCase();
             return raw && raw.includes(q.toLowerCase()) && raw !== me;
           });
 
           panel.innerHTML = `
-            <div style="font-weight:bold;color:#4a3b59;margin-bottom:8px;font-size:13px;">👥 Members (${list.length})</div>
+            <div style="font-weight:bold;color:#4a3b59;margin-bottom:8px;font-size:13px;">👥 Other Members (${list.length})</div>
             <input id="h06-search-box" value="${q}" placeholder="Search @username..." style="width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid #d5c6e0;border-radius:8px;font-size:12px;margin-bottom:8px;">
             <div style="display:flex;flex-direction:column;gap:6px;">
               ${list.length ? list.map(u => {
@@ -371,10 +386,11 @@
 
     window.H06_UI = { bar, panel };
   }
-  setInterval(() => { buildUI(); syncProfileBg(); }, 1500);
+  setInterval(() => { buildUI(); syncProfileBg(false); }, 800);
 })();
 </script>
-<script>
+
+  <script>
 (function() {
   const { SUPABASE_URL, SUPABASE_KEY, getCurrentUser } = window.H06;
 
